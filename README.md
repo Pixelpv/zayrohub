@@ -255,8 +255,8 @@ O módulo roda em **um único worker** (loop de ~0,05s, protegido por `xpcall` +
 
 - **Armas normais (Melee/Sword/Gun):**
   - `require(ReplicatedStorage.Modules.Net):RemoteEvent("RegisterAttack", true)` e `"RegisterHit"`, com fallback para `Modules.Net["RE/RegisterAttack"]` / `"RE/RegisterHit"`.
-  - `RegisterAttack:FireServer(0)` + `RegisterHit:FireServer(primaryRootPart, outrosHits)` (até 12 alvos dentro de `AttackDistance`, ordenados por distância).
-  - Se `require(ReplicatedStorage.Modules.Flags).COMBAT_REMOTE_THREAD == true`, envia `require(ReplicatedStorage.Global).SendHitsToServer(primaryRootPart, hits)` com identidade de thread 2 (`getthreadidentity`/`setthreadidentity`, ou `getidentity`/`setidentity`).
+  - Para cada alvo dentro de `AttackDistance` (até 12, ordenados por distância), envia um par próprio `RegisterAttack:FireServer(0)` + `RegisterHit:FireServer(primaryRootPart, {})`, com o alvo como primário e sem extras. Assim 4+ mobs agrupados pelo Bring Mob recebem dano no mesmo ciclo; um único pacote com vários extras era limitado pelo servidor a 1–2 alvos.
+  - Se `require(ReplicatedStorage.Modules.Flags).COMBAT_REMOTE_THREAD == true`, envia `require(ReplicatedStorage.Global).SendHitsToServer(primaryRootPart, {})` para cada alvo, com identidade de thread 2 (`getthreadidentity`/`setthreadidentity`, ou `getidentity`/`setidentity`).
 - **Blox Fruit:** usa `tool.LeftClickRemote:FireServer(direcao.Unit, combo)`, com combo alternando 1 → 2 → 1 (máx. 2), reset após 0,5s sem atacar.
 - **Auto Equip:** equipa via `Humanoid:EquipTool` a primeira Tool do Backpack/Character cuja categoria bata com o tipo escolhido (`GetAttribute("WeaponType")`, depois `ToolTip`, e `LeftClickRemote` como critério de fruta). `"Demon Fruit"` é normalizado para `"Blox Fruit"`. Verificado a cada 0,5s.
 - **Auto Haki:** se não existir o filho `HasBuso` no personagem, chama `CommF_:InvokeServer("Buso")` (no máximo 1x por segundo).
