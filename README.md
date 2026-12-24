@@ -3,9 +3,10 @@
 Hub modular para **Blox Fruits** com interface feita na **Wand UI (Redz Library V5 Remake)**.
 Inclui **Auto Farm Level** (com **Auto Quest**, **Bring Mob**, **Tween** seguro contra água, **Auto Equip** e **Auto Haki**), **Auto Farm Boss** (boss individual ou rotação por Sea), **Bone Farm** na tab **Main** (com **Auto Quest** de bones e **auto Spin bone**), a tab **Quest** com **Auto Second Sea**, **Auto Saber** e **Auto Saber V2**, a tab **Teleport** (viagem entre Seas e teleporte para ilhas) e **Noclip**. A estrutura foi pensada para receber novos módulos e novos jogos.
 
-Repositório: `https://github.com/Pixelpv/zayrohub` (branch `main`)
+Repositório público (distribuição): `https://github.com/Pixelpv/zayrohub` (branch `main`)
+Repositório privado (desenvolvimento): `https://github.com/Pixelpv/zayro` (branch `main`)
 
-Distribuição pública: o repositório contém apenas o `loader.lua` e o bundle ofuscado `dist/zayro.lua`. O código modular fica privado em `src/`, fora do repositório público, e é embutido/ofuscado pelo build local antes de publicar.
+Distribuição pública: o repositório `zayrohub` contém apenas `loader.lua`, o bundle ofuscado `dist/zayro.lua` e este `README.md`. O código modular e as ferramentas de build ficam no repositório privado `zayro`; o bundle é gerado lá e publicado aqui depois.
 
 ---
 
@@ -43,10 +44,12 @@ zayrohub/                           # público
 └── README.md
 ```
 
-O código modular e as ferramentas de build ficam apenas no ambiente local/privado, fora do repositório público:
+O código modular e as ferramentas de build ficam no repositório privado `Pixelpv/zayro` (branch `main`), fora do repositório público:
 
 ```
-zayrohub/                           # ambiente de desenvolvimento
+zayro/                              # privado (desenvolvimento)
+├── .gitignore
+├── README.md
 ├── src/
 │   ├── loader.lua                  # loader raiz do código-fonte (também aceita factories embutidas)
 │   └── games/
@@ -75,6 +78,8 @@ zayrohub/                           # ambiente de desenvolvimento
     └── package-lock.json
 ```
 
+O `dist/zayro.lua` gerado pelo build é ignorado no repositório privado; a versão publicada fica somente em `zayrohub/dist/zayro.lua`.
+
 Fluxo de carregamento:
 
 1. `loader.lua` (público) baixa `dist/zayro.lua?t=os.time()`, compila com `loadstring` e executa.
@@ -82,7 +87,7 @@ Fluxo de carregamento:
 3. `games/blox-fruits/loader.lua` carrega `config.lua`, os dados estáticos, o `core.lua`, os módulos de função e por último a UI.
 4. A instância final fica em `getgenv().ZayroHub`.
 
-Build local (na pasta privada):
+Build local (no repositório privado `zayro`):
 
 ```bash
 cd tools
@@ -90,7 +95,7 @@ npm install
 node build.js
 ```
 
-Isso gera `dist/zayro.lua`. Para gerar também uma versão legível do bundle apenas para depuração local, use `node build.js --raw=/caminho/zayro.raw.lua` (o arquivo bruto é temporário e nunca deve ser publicado).
+Isso gera `dist/zayro.lua` na raiz do clone privado. Para gerar também uma versão legível do bundle apenas para depuração local, use `node build.js --raw=/caminho/zayro.raw.lua` (o arquivo bruto é temporário e nunca deve ser publicado).
 
 ---
 
@@ -554,7 +559,10 @@ Alterações de configuração feitas pelo código devem usar `hub.Ctx.SetSettin
 
 ## Publicando no GitHub
 
-O branch `main` de `Pixelpv/zayrohub` deve conter somente estes arquivos:
+O desenvolvimento fica em dois repositórios:
+
+- **Privado (`Pixelpv/zayro`):** contém `src/`, `tools/`, `.gitignore` e o README de desenvolvimento. É onde os módulos são editados e versionados.
+- **Público (`Pixelpv/zayrohub`):** contém somente estes arquivos:
 
 ```
 loader.lua
@@ -562,27 +570,26 @@ dist/zayro.lua
 README.md
 ```
 
-Nunca envie `src/`, `tools/` (incluindo `tools/node_modules/`) nem bundles legíveis de depuração. Antes de publicar, gere o bundle na pasta privada:
+Nunca envie `src/`, `tools/` (incluindo `tools/node_modules/`) nem bundles legíveis de depuração para o repositório público.
+
+Fluxo de publicação:
 
 ```bash
+# 1) Gere o bundle no clone privado
+cd /caminho/do/zayro
 cd tools
 npm install
 node build.js
-```
+cd ..
 
-Para remover também o código-fonte que estava nos commits antigos do repositório público, publique um histórico novo (orphan) no `main` com `--force`:
+# 2) Copie o bundle gerado para o clone público
+cp dist/zayro.lua /caminho/do/zayrohub/dist/zayro.lua
 
-```bash
-git clone https://github.com/Pixelpv/zayrohub.git repo-public
-cd repo-public
-git checkout --orphan public-main
-git rm -rf .
-# copie para esta pasta os três arquivos públicos gerados localmente:
-# loader.lua, dist/zayro.lua e README.md
+# 3) Publique no repositório público
+cd /caminho/do/zayrohub
 git add loader.lua dist/zayro.lua README.md
-git commit -m "Publica loader e bundle ofuscado do Zayro Hub"
-git branch -M main
-git push -u origin main --force
+git commit -m "Atualiza bundle do Zayro Hub"
+git push origin main
 ```
 
-> O `--force` substitui o branch `main` por um histórico sem os arquivos-fonte antigos, mas forks existentes, caches do GitHub e commits antigos já baixados/divulgados podem continuar acessíveis; não há como apagar cópias que terceiros já tenham. O script do Delta continua usando a mesma URL pública (`loader.lua`).
+> O `dist/zayro.lua` é ignorado no repositório privado e só é versionado no `zayrohub`. O script do Delta continua usando a mesma URL pública (`Pixelpv/zayrohub/loader.lua`).
