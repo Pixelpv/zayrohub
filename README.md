@@ -524,7 +524,7 @@ hub.Core.Noclip:IsEnabled()
 hub:Unload()        -- para os módulos, solta mobs, restaura personagem/Noclip, fecha a UI e limpa getgenv().ZayroHub
 ```
 
-Alterações de configuração feitas pelo código devem usar `hub.Ctx.SetSetting("BringMob", false)` para manter a UI sincronizada.
+Alterações de configuração feitas pelo código devem usar `hub.Ctx.SetSetting("BringMob", false)` para manter toggles/sliders sincronizados com a UI e com as flags persistidas. A Wand UI não expõe `SetValue` para dropdowns; alterações programáticas de `WeaponType`, `SelectedBoss` ou `SelectedIsland` atualizam `Settings` e a lógica dos módulos, mas o texto exibido no dropdown só muda ao recarregar a UI.
 
 ---
 
