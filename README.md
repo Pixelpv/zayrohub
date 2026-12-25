@@ -1,7 +1,7 @@
 # Zayro Hub — Blox Fruits
 
 Hub modular para **Blox Fruits** com interface feita na **Wand UI (Redz Library V5 Remake)**.
-Inclui **Auto Farm Level** (com **Auto Quest**, **Bring Mob**, **Tween** seguro contra água, **Auto Equip** e **Auto Haki**), **Auto Farm Boss** (boss individual ou rotação por Sea), **Bone Farm** na tab **Main** (com **Auto Quest** de bones e **auto Spin bone**), a tab **Quest** com **Auto Second Sea**, **Auto Saber** e **Auto Saber V2**, a tab **Teleport** (viagem entre Seas e teleporte para ilhas) e **Noclip**. A estrutura foi pensada para receber novos módulos e novos jogos.
+Inclui **Auto Farm Level** (com **Auto Quest**, **Bring Mob**, **Tween** seguro contra água, **Auto Equip** e **Auto Haki**), **Farm Chest** na tab **Main** (coleta automática de baús, parada por itens especiais e server hop com slider), **Auto Farm Boss** (boss individual ou rotação por Sea), **Bone Farm** na tab **Main** (com **Auto Quest** de bones e **auto Spin bone**), a tab **Quest** com **Auto Second Sea**, **Auto Saber** e **Auto Saber V2**, a tab **Teleport** (viagem entre Seas e teleporte para ilhas) e **Noclip**. O combate normal envia no máximo **2 alvos por ciclo**, com rotação justa entre os mobs coletados. A estrutura foi pensada para receber novos módulos e novos jogos.
 
 Repositório público (distribuição): `https://github.com/Pixelpv/zayrohub` (branch `main`)
 Repositório privado (desenvolvimento): `https://github.com/Pixelpv/zayro` (branch `main`)
@@ -61,6 +61,7 @@ zayro/                              # privado (desenvolvimento)
 │           └── modules/
 │               ├── functions/
 │               │   ├── autofarm_level.lua      # Auto Farm Level + Auto Quest
+│               │   ├── autofarm_chest.lua      # Main: Farm Chest + Stop by special items + server hop
 │               │   ├── autofarm_boss.lua       # Auto Farm Boss + Auto Quest Boss
 │               │   ├── autofarm_bone.lua       # Main: Bone Farm + Auto Quest de bones + auto Spin bone
 │               │   ├── teleport.lua            # Teleport: botões de Sea, ilhas, portal e requestEntrance
@@ -114,6 +115,15 @@ A ordem das tabs é **Main → Quest → Teleport → Settings**.
 | Auto Farm Level (toggle) | `AutoFarmLevel` | `false` | Inicia/para o worker do farm de level. |
 | Auto Quest (toggle) | `AutoQuest` | `true` | Aceita, entrega e troca de quest automaticamente. |
 
+**Seção Farm Chest**
+
+| Controle | Flag | Padrão | O que faz |
+| --- | --- | --- | --- |
+| Chests before server hop (slider) | `ChestsBeforeHop` | `10` | 1 – 100 (1). Quantidade de baús coletados antes de pular de servidor. Só tem efeito quando **server hop** está ligado. |
+| auto Farm chest (toggle) | `AutoFarmChest` | `false` | Coleta automaticamente todos os baús próximos disponíveis (qualquer tipo encontrado nas fontes conhecidas do mapa). |
+| Stop by special items (toggle) | `StopBySpecialItems` | `false` | Para o **auto Farm chest**, desliga e sincroniza o toggle/flag e avisa ao encontrar `God's Chalice` ou `Fist of Darkness` no Backpack ou Character. Nesse caso não faz hop. |
+| server hop (toggle) | `ServerHop` | `false` | Ao atingir o limite do slider (ou ficar ~1,5s sem baús disponíveis), busca um servidor público com vaga para o mesmo PlaceId e chama `TeleportService:TeleportToPlaceInstance`. |
+
 **Seção Boss Farm**
 
 | Controle | Flag | Padrão | O que faz |
@@ -142,6 +152,15 @@ A ordem das tabs é **Main → Quest → Teleport → Settings**.
 - `Traveling through Underwater City portal | Quest: Fishman Warrior`
 - `Boss defeated - waiting for quest update... | Boss: Chef (Lv 55)`
 - `Farming Living Zombie | Quest: Living Zombie | Bring: 4/8`
+- `Farm Chest: collecting SilverChest (0/10)...`
+- `Farm Chest: collected SilverChest (1/10).`
+- `Farm Chest: waiting for chests... (total 3)`
+- `Farm Chest: searching for chests (2/10)...`
+- `Farm Chest: hopping servers (3 players)...`
+- `Farm Chest: hopped to a new server.`
+- `Farm Chest: could not open SilverChest; skipping...`
+- `Farm Chest: server hop failed (no_servers); retrying...`
+- `Farm Chest stopped: special item found (God's Chalice).`
 - `Auto Spin Bone: waiting for 50 Bones (have 30)`
 - `Auto Second Sea: defeating Ice Admiral...`
 - `Auto Saber: filling Cup...`
@@ -165,9 +184,9 @@ A ordem das tabs é **Main → Quest → Teleport → Settings**.
 | Auto Saber (toggle) | `AutoSaber` | `false` | Completa o puzzle da Saber na Sea 1: placas → Tocha → Deserto → Cup → Mob Leader → Relic → Saber Expert (requer Level 200+). |
 | Auto Saber V2 (toggle) | `AutoSaberV2` | `false` | Atualiza a Saber para **Saber V2**: requer Saber V1 no inventário, 1.000.000 de Bounty/Honor e uma kill PvP válida em jogador de nível similar. Funciona em qualquer Sea e usa o Tween seguro contra água compartilhado, com margem extra de altitude. |
 
-Os modos de automação — **Auto Farm Level**, **Auto Farm Boss** (individual ou **Farm all Boss**), **Auto Farm Bone**, **Teleport** (toggle de ilha), **Auto Second Sea**, **Auto Saber** e **Auto Saber V2** — são mutuamente exclusivos: ligar um desliga e sincroniza os outros. `AutoQuest`, `AutoQuestBoss` e `AutoQuestBone` são opções auxiliares e não param módulos quando alteradas. O **auto Spin bone** roda de forma independente: não interrompe nem é interrompido pelas automações exclusivas. O **Auto Equip** e o **Auto Haki** continuam funcionando com qualquer um dos módulos rodando, inclusive Bone Farm e Teleport.
+Os modos de automação — **Auto Farm Level**, **Auto Farm Chest**, **Auto Farm Boss** (individual ou **Farm all Boss**), **Auto Farm Bone**, **Teleport** (toggle de ilha), **Auto Second Sea**, **Auto Saber** e **Auto Saber V2** — são mutuamente exclusivos: ligar um desliga e sincroniza os outros. `AutoQuest`, `AutoQuestBoss` e `AutoQuestBone` são opções auxiliares e não param módulos quando alteradas. O **auto Spin bone** roda de forma independente: não interrompe nem é interrompido pelas automações exclusivas, e o status dele não sobrescreve o status de uma automação principal (inclusive **Farm Chest**). O **Auto Equip** e o **Auto Haki** continuam funcionando com qualquer um dos módulos rodando, inclusive **Farm Chest**, Bone Farm e Teleport.
 
-Ao concluir, **Auto Second Sea**, **Auto Saber** e **Auto Saber V2** desligam o próprio toggle e salvam a flag como desligada. Se o **Auto Saber** for iniciado fora da Sea 1 (ou com a Saber já possuída), ele encerra imediatamente e desliga o toggle. Se o **Auto Saber V2** for iniciado sem a Saber V1 ou com menos de 1.000.000 de Bounty/Honor, ele encerra imediatamente, informa o requisito e desliga o toggle. Se o **Auto Second Sea** for ligado já na Sea 2 (ou em outra Sea que não a Sea 1), nada acontece: nenhum status, notificação ou remote é disparado e o toggle apenas volta para desligado. Se a quest da Sea 2 já estiver concluída (`KilledIceBoss`), o **Auto Second Sea** pula Detective/porta/boss e só chama `TravelDressrosa`.
+Ao concluir, **Auto Second Sea**, **Auto Saber** e **Auto Saber V2** desligam o próprio toggle e salvam a flag como desligada. O **Farm Chest** também desliga e sincroniza o próprio toggle/flag quando para por item especial (`God's Chalice` ou `Fist of Darkness`) com **Stop by special items** ligado, sem fazer hop nesse caso. Se o **Auto Saber** for iniciado fora da Sea 1 (ou com a Saber já possuída), ele encerra imediatamente e desliga o toggle. Se o **Auto Saber V2** for iniciado sem a Saber V1 ou com menos de 1.000.000 de Bounty/Honor, ele encerra imediatamente, informa o requisito e desliga o toggle. Se o **Auto Second Sea** for ligado já na Sea 2 (ou em outra Sea que não a Sea 1), nada acontece: nenhum status, notificação ou remote é disparado e o toggle apenas volta para desligado. Se a quest da Sea 2 já estiver concluída (`KilledIceBoss`), o **Auto Second Sea** pula Detective/porta/boss e só chama `TravelDressrosa`.
 
 ### Tab Teleport
 
@@ -186,7 +205,7 @@ Ao concluir, **Auto Second Sea**, **Auto Saber** e **Auto Saber V2** desligam o 
 | Select Island (dropdown) | `SelectedIsland` | primeira ilha da Sea atual (normalmente `WindMill`) | Escolhe a ilha de destino entre as opções da Sea atual no momento em que a UI é criada. Aliases são aceitos na restauração da flag; valor salvo inválido cai na primeira ilha da Sea. |
 | Teleport (toggle) | `Teleport` | `false` | Viaja até a ilha selecionada e mantém a posição exata com o Tween ativo enquanto estiver ligado. |
 
-- Os botões de Sea só interrompem as automações concorrentes quando a Sea de destino é diferente da atual. Clicar na Sea em que o jogador já está apenas mostra `Already in Sea X.`, sem chamar remote nem alterar módulos ativos. Trocar de Sea também para o **Teleport** e restaura o personagem.
+- Os botões de Sea só interrompem as automações concorrentes quando a Sea de destino é diferente da atual. Clicar na Sea em que o jogador já está apenas mostra `Already in Sea X.`, sem chamar remote nem alterar módulos ativos. Trocar de Sea também para o **Teleport**, desliga as automações concorrentes (inclusive **Auto Farm Chest**) e restaura o personagem.
 - Ilhas normais usam `Core.TravelTo` (Tween seguro contra água) e, ao chegar, o Tween continua segurando o destino exato. Alterar o dropdown com o **Teleport** ligado cancela a viagem/destino anterior e redireciona para a nova ilha.
 - `Sky Island 2`, `Sky Island 3` e `Mansion` usam `CommF_:InvokeServer("requestEntrance", posição)` com verificação de proximidade e novas tentativas. `Under Water Island` continua usando o portal Entrance/Exit do Underwater City via `Core.TravelTo`.
 - Desligar o **Teleport** ou descarregar o script (`Unload`) encerra o worker, para o Tween, solta o Bring e restaura rotação/velocidade do personagem.
@@ -214,7 +233,7 @@ Ao concluir, **Auto Second Sea**, **Auto Saber** e **Auto Saber V2** desligam o 
 | --- | --- | --- | --- |
 | Noclip (toggle) | `Noclip` | `false` | Desliga `CanCollide` das partes do personagem e restaura os valores originais ao desligar/descarregar. |
 
-Todas as flags são salvas automaticamente pela Wand em `ZayroHub/ScriptFlags.json` e restauradas na próxima execução (o `loader.lua` raiz limpa a instância antiga antes de criar a nova). Antes de criar os toggles, a UI pré-carrega as flags salvas em `Settings`, para um módulo iniciado por flag (por exemplo `AutoFarmBoss=0`, `AutoFarmBone=0`, `Teleport=0` ou `AutoSaber=0`) já começar com o boss, a quest, a ilha, os sliders e o estado correto. `SelectedIsland` é resolvido para a Sea atual antes de criar o toggle **Teleport**. As flags `AutoFarmLevel`, `AutoFarmBoss`, `FarmAllBoss`, `AutoFarmBone`, `AutoSpinBone`, `Teleport`, `AutoSecondSea`, `AutoSaber`, `AutoSaberV2`, `AutoQuest`, `AutoQuestBoss` e `AutoQuestBone` seguem a mesma regra (`0` = ligado, `1` = desligado).
+Todas as flags são salvas automaticamente pela Wand em `ZayroHub/ScriptFlags.json` e restauradas na próxima execução (o `loader.lua` raiz limpa a instância antiga antes de criar a nova). Antes de criar os toggles, a UI pré-carrega as flags salvas em `Settings`, para um módulo iniciado por flag (por exemplo `AutoFarmChest=0`, `AutoFarmBoss=0`, `AutoFarmBone=0`, `Teleport=0` ou `AutoSaber=0`) já começar com o boss, a quest, a ilha, os sliders e o estado correto. `SelectedIsland` é resolvido para a Sea atual antes de criar o toggle **Teleport**. As flags de toggle `AutoFarmLevel`, `AutoFarmChest`, `StopBySpecialItems`, `ServerHop`, `AutoFarmBoss`, `FarmAllBoss`, `AutoFarmBone`, `AutoSpinBone`, `Teleport`, `AutoSecondSea`, `AutoSaber`, `AutoSaberV2`, `AutoQuest`, `AutoQuestBoss` e `AutoQuestBone` seguem a mesma regra (`0` = ligado, `1` = desligado). O slider `ChestsBeforeHop` salva o valor numérico inteiro entre 1 e 100.
 
 ---
 
@@ -255,8 +274,9 @@ O módulo roda em **um único worker** (loop de ~0,05s, protegido por `xpcall` +
 
 - **Armas normais (Melee/Sword/Gun):**
   - `require(ReplicatedStorage.Modules.Net):RemoteEvent("RegisterAttack", true)` e `"RegisterHit"`, com fallback para `Modules.Net["RE/RegisterAttack"]` / `"RE/RegisterHit"`.
-  - Para cada alvo dentro de `AttackDistance` (até 12, ordenados por distância), envia um par próprio `RegisterAttack:FireServer(0)` + `RegisterHit:FireServer(primaryRootPart, {})`, com o alvo como primário e sem extras. Assim 4+ mobs agrupados pelo Bring Mob recebem dano no mesmo ciclo; um único pacote com vários extras era limitado pelo servidor a 1–2 alvos.
-  - Se `require(ReplicatedStorage.Modules.Flags).COMBAT_REMOTE_THREAD == true`, envia `require(ReplicatedStorage.Global).SendHitsToServer(primaryRootPart, {})` para cada alvo, com identidade de thread 2 (`getthreadidentity`/`setthreadidentity`, ou `getidentity`/`setidentity`).
+  - Coleta até 12 alvos vivos dentro de `AttackDistance`, ordenados por distância. Por ciclo envia no máximo **2 alvos** (`Internal.AttackTargetsPerCycle = 2`), cada um com um par próprio `RegisterAttack:FireServer(0)` + `RegisterHit:FireServer(primaryRootPart, {})`, com o alvo como primário e sem extras. Um único pacote com vários extras era limitado pelo servidor a 1–2 alvos.
+  - A escolha dos 2 alvos usa rotação por **menos atacado recentemente** (empate pela ordem de distância). Assim mobs agrupados pelo Bring Mob são cobertos em ciclos consecutivos, sem starvation, mesmo que o Bring/os mobs mudem a ordem de distância; o limite de 2 fica centralizado em `Internal.AttackTargetsPerCycle` para permitir ajuste futuro.
+  - Se `require(ReplicatedStorage.Modules.Flags).COMBAT_REMOTE_THREAD == true`, envia `require(ReplicatedStorage.Global).SendHitsToServer(primaryRootPart, {})` para cada alvo selecionado do ciclo, com identidade de thread 2 (`getthreadidentity`/`setthreadidentity`, ou `getidentity`/`setidentity`).
 - **Blox Fruit:** usa `tool.LeftClickRemote:FireServer(direcao.Unit, combo)`, com combo alternando 1 → 2 → 1 (máx. 2), reset após 0,5s sem atacar.
 - **Auto Equip:** equipa via `Humanoid:EquipTool` a primeira Tool do Backpack/Character cuja categoria bata com o tipo escolhido (`GetAttribute("WeaponType")`, depois `ToolTip`, e `LeftClickRemote` como critério de fruta). `"Demon Fruit"` é normalizado para `"Blox Fruit"`. Verificado a cada 0,5s.
 - **Auto Haki:** se não existir o filho `HasBuso` no personagem, chama `CommF_:InvokeServer("Buso")` (no máximo 1x por segundo).
@@ -279,6 +299,51 @@ O módulo roda em **um único worker** (loop de ~0,05s, protegido por `xpcall` +
 
 ---
 
+## Como o Farm Chest funciona
+
+O módulo `modules/functions/autofarm_chest.lua` roda em **um único worker** (loop de ~0,05s, com `xpcall`) e usa `Core.GetCharacter`, `Core.Equip` e `Core.Combat.EnsureHaki`.
+
+### Descoberta dos baús
+
+A cada ciclo o módulo varre e deduplica todas as fontes conhecidas, ordenando os baús do mais próximo para o mais distante:
+
+- filhos (e subpastas) de `Workspace.ChestModels` — cobre todos os tipos atuais de baú;
+- instâncias com a tag `_ChestTagged` via `CollectionService:GetTagged("_ChestTagged")`;
+- baús legados `Workspace.Chest1`, `Chest2`, `Chest3` (`^chest%d+$`, sem diferenciar maiúsculas);
+- `Workspace.Map.MysticIsland.Chests` (com fallback para `MirageIsland`).
+
+São ignorados baús sem `Parent` ou com atributos verdadeiros `IsDisabled`, `Disabled`, `Opened`, `IsOpened` ou `Collected`. A posição é resolvida por `BasePart` direto, `RootPart`, `PushBox`, `Hitbox`, `PrimaryPart`, `GetPivot()` ou pelo primeiro `BasePart` descendente (nessa ordem).
+
+### Coleta e abertura
+
+- O `HumanoidRootPart` é posicionado no CFrame/posição do baú com as velocidades linear e angular zeradas.
+- São disparados `firetouchinterest(root, part, 0)` e `firetouchinterest(root, part, 1)` em cada parte pai de descendentes `TouchTransmitter` (ou no `RootPart`/âncora/baú quando não há `TouchTransmitter`), além de `fireproximityprompt` quando existe um `ProximityPrompt`.
+- O módulo repete a tentativa a cada ~0,1s até o baú desaparecer/ficar indisponível ou estourar `ChestOpenTimeout` (~1,2s). Baús que não abrem entram em cooldown de ~8s (`ChestRetryCooldown`), não contam para o total e são tentados de novo depois.
+- Quando não há baús disponíveis, o worker aguarda ~0,5s (`ChestWaitInterval`) antes de procurar novamente.
+
+### Stop by special items
+
+- Com **Stop by special items** ligado, o módulo procura `God's Chalice` e `Fist of Darkness` diretamente no `Backpack` e no `Character` antes de coletar, durante a tentativa de abertura e logo após cada coleta.
+- Ao encontrar um dos itens, o **auto Farm chest** é encerrado, `Settings.AutoFarmChest`, o toggle e a flag são sincronizados como desligados, uma notificação/status é exibido (`Farm Chest stopped: special item found (...)`) e **nenhum hop é feito**, mesmo que o limite de baús já tenha sido atingido.
+- Com a opção desligada, os itens são ignorados e o farm continua normalmente.
+
+### Slider e server hop
+
+- `ChestsBeforeHop` (slider **Chests before server hop**, 1–100, padrão 10) define quantos baús coletar no servidor antes de pular. O slider é ignorado quando **server hop** está desligado; nesse caso o módulo nunca consulta a API de servidores nem chama o `TeleportService`.
+- Com **server hop** ligado, cada servidor tem seu contador `collected`. O hop é feito antes de coletar o próximo baú quando `collected >= ChestsBeforeHop`. Se não houver baús disponíveis por ~1,5s (`ChestEmptyHopDelay`), o módulo também faz hop antecipado mesmo abaixo do limite.
+- A busca usa `GET https://games.roblox.com/v1/games/{PlaceId}/servers/Public?sortOrder=Asc&limit=100`, com `HttpService:JSONDecode` e até 2 páginas via `nextPageCursor` (`ChestHopMaxPages`). São excluídos o servidor atual, os JobIds já visitados/tentados e servidores cheios (`playing >= maxPlayers`); entre os válidos vence o de menor `playing` (empate pelo Id).
+- O teleporte chama `TeleportService:TeleportToPlaceInstance(PlaceId, jobId, LocalPlayer)` e espera por até ~2s (`ChestHopConfirmWait`) uma mudança em `game.JobId`. Só depois de confirmar o novo servidor o contador `collected`, os baús em cooldown e o tempo sem baús são zerados e `hopCount` é incrementado; `totalCollected` continua acumulando.
+- Se a API falhar, não houver servidor válido ou o teleporte não confirmar, o módulo informa `Farm Chest: server hop failed (...); retrying...` e espera ~5s (`ChestHopRetryDelay`) antes de tentar novamente, sem spam. Os JobIds visitados evitam ficar indo e voltando entre os mesmos servidores; a lista é limpa ao iniciar o módulo.
+
+### Ciclo de vida e exclusividade
+
+- **Auto Farm Chest** é exclusivo com as demais automações principais: ligar outro módulo (Auto Farm Level/Boss/Bone, Teleport ou quests da tab Quest) desliga e sincroniza o **Farm Chest**; ligar o **Farm Chest** desliga e sincroniza os outros. O **auto Spin bone** continua independente e seu status não sobrescreve o status do Farm Chest.
+- **Auto Equip** e **Auto Haki** continuam funcionando durante a coleta e as esperas, usando a arma selecionada e `Buso` com limite de ~1x/s.
+- O estado exposto por `GetState()` inclui `status`, `collected` (servidor atual), `totalCollected`, `hopCount`, `lastChest`, `lastHopJobId` e `lastError`.
+- Desligar o toggle ou chamar `Unload` cancela o worker, solta o Bring, para o Tween e restaura o personagem.
+
+---
+
 ## Como o Auto Farm Boss funciona
 
 O módulo `modules/functions/autofarm_boss.lua` também roda em **um único worker** (~0,05s, com `xpcall`) e usa os mesmos helpers de movimento, combate, Auto Equip e Auto Haki.
@@ -294,7 +359,7 @@ O módulo `modules/functions/autofarm_boss.lua` também roda em **um único work
 
 - **Auto Farm Boss** (`single`): farma o boss selecionado e, depois de matar, espera o respawn indefinidamente.
 - **Farm all Boss** (`all`): percorre em ordem os bosses da Sea que não são `summonOnly`. Depois de uma kill, avança após `BossKillAdvanceDelay` (0,6s); se o boss não estiver presente/spawnado, avança após `BossSpawnWaitTimeout` (20s).
-- Os dois modos são exclusivos entre si e também exclusivos com **Auto Farm Level**, **Auto Farm Bone**, **Teleport**, **Auto Second Sea**, **Auto Saber** e **Auto Saber V2**: iniciar um desliga o outro e sincroniza os toggles na UI.
+- Os dois modos são exclusivos entre si e também exclusivos com **Auto Farm Level**, **Auto Farm Chest**, **Auto Farm Bone**, **Teleport**, **Auto Second Sea**, **Auto Saber** e **Auto Saber V2**: iniciar um desliga o outro e sincroniza os toggles na UI.
 
 ### Auto Quest Boss
 
@@ -323,7 +388,7 @@ O módulo `modules/functions/autofarm_bone.lua` roda na **Sea 3** e usa os mesmo
 - **Auto Quest desligado:** nunca chama `StartQuest` nem `AbandonQuest`; farma qualquer um dos quatro undead de bone (ou o mob da quest ativa, se houver) e mostra `Quest: None (Auto Quest off)` quando não há quest aproveitável.
 - **auto Spin bone:** worker separado que consulta `CommF_:InvokeServer("Bones", "Check")` e, quando a contagem é um número `>= 50`, chama `CommF_:InvokeServer("Bones", "Buy", 1, 1)` para girar Random Surprise. A contagem é relida a cada ~0,8s; se a leitura falhar ou o servidor rejeitar, o worker evita comprar sem contagem confirmada e faz backoff. Ele **não** para nem é parado pelas automações exclusivas; só é encerrado ao desligar o próprio toggle ou no `Unload`.
 - **Bone count:** o parágrafo ao vivo é atualizado por um poller passivo a cada ~0,75s e também é limpo no `Unload`.
-- **Exclusividade e Auto Equip:** **Auto Farm Bone** é exclusivo com as demais automações (Auto Farm Level/Boss, Teleport e quests da tab Quest), mas o **Auto Equip** e o **Auto Haki** funcionam enquanto ele roda.
+- **Exclusividade e Auto Equip:** **Auto Farm Bone** é exclusivo com as demais automações (Auto Farm Level, Auto Farm Chest, Auto Farm Boss, Teleport e quests da tab Quest), mas o **Auto Equip** e o **Auto Haki** funcionam enquanto ele roda.
 
 ---
 
@@ -331,7 +396,7 @@ O módulo `modules/functions/autofarm_bone.lua` roda na **Sea 3** e usa os mesmo
 
 O módulo `modules/functions/teleport.lua` usa `modules/data/islands.lua` (Sea 1: 18 ilhas; Sea 2: 16; Sea 3: 14) e expõe `TravelSea(1|2|3)` para os botões da tab **Teleport**.
 
-- **Botões de Sea:** chamam `TravelMain`, `TravelDressrosa` ou `TravelZou`. Se o jogador já estiver na Sea escolhida, apenas mostram `Already in Sea X.` sem remote e sem parar automações. Em uma troca real de Sea, a UI para as automações concorrentes (inclusive **Teleport** e **Auto Farm Bone**) antes de chamar o remote.
+- **Botões de Sea:** chamam `TravelMain`, `TravelDressrosa` ou `TravelZou`. Se o jogador já estiver na Sea escolhida, apenas mostram `Already in Sea X.` sem remote e sem parar automações. Em uma troca real de Sea, a UI para as automações concorrentes (inclusive **Teleport**, **Auto Farm Chest** e **Auto Farm Bone**) antes de chamar o remote.
 - **Ilhas normais:** `Core.TravelTo` leva o personagem com o Tween seguro contra água; ao chegar, o módulo mantém um Tween ativo segurando a posição exata (inclusive destinos baixos, com `minY = false` apenas após a chegada segura). Alterar a ilha selecionada com o toggle ligado cancela a viagem anterior e inicia a nova.
 - **Entradas especiais:** `Sky Island 2`, `Sky Island 3` e `Mansion` usam `CommF_:InvokeServer("requestEntrance", posição)`, aguardam ~0,5s, verificam a proximidade (raio de 120 studs) e repetem após ~2s se necessário. `Under Water Island` continua usando o portal do Underwater City descrito abaixo.
 - **Underwater City:** ao selecionar `Under Water Island` (ou `Underwater City` como alias), `Core.TravelTo` detecta que o destino está dentro de `X > 50000 and X < 70000` e faz a travessia segura pelo portal `Entrance`/`Exit`, com `requestEntrance(spawnPos)` e as mesmas regras de tentativas do portal.
@@ -383,7 +448,7 @@ O módulo `modules/functions/auto_saber_v2.lua` automatiza o **upgrade da Saber 
 4. **Confirmação do upgrade:** depois de uma kill, aguarda ~1,2s e monitora mensagens do sistema por `TextChatService.MessageReceived` e por `TextLabel`/`TextButton`/`TextBox` novos ou alterados em `PlayerGui`. Ao detectar `Something weird has occurred to your Saber.`, mostra `Auto Saber V2 complete - Saber upgraded!`, para o worker e desliga o toggle. Se a mensagem de falta do item aparecer, encerra informando o requisito. Ao concluir, o módulo devolve o personagem ao ponto onde o toggle foi ligado (se não estiver em água profunda) antes de encerrar o Tween, evitando cair na água quando a kill/upgrade acontece sobre o oceano. Sem mensagem de upgrade, o módulo **não** conclui por engano: continua procurando outro jogador elegível.
 5. **Sem alvo no servidor:** permanece ativo mostrando `Auto Saber V2: waiting for a player with similar level (Lv N)...` até aparecer um jogador compatível ou o toggle ser desligado. O módulo **não** farma Bounty/Honor sozinho; para chegar a 1.000.000 use **Auto Farm Boss** ou outros meios antes de ligar o toggle.
 
-O módulo segue a mesma exclusividade dos outros: ligar **Auto Saber V2** para **Auto Farm Level/Boss**, **Auto Second Sea** ou **Auto Saber** (e vice-versa). O **Auto Equip** e o **Auto Haki** funcionam normalmente enquanto ele roda, e o `Unload` cancela o worker e limpa os watchers de chat.
+O módulo segue a mesma exclusividade dos outros: ligar **Auto Saber V2** para **Auto Farm Level**, **Auto Farm Chest**, **Auto Farm Boss**, **Auto Farm Bone**, **Teleport**, **Auto Second Sea** ou **Auto Saber** (e vice-versa). O **Auto Equip** e o **Auto Haki** funcionam normalmente enquanto ele roda, e o `Unload` cancela o worker e limpa os watchers de chat.
 
 ---
 
@@ -419,10 +484,10 @@ O arquivo retorna uma tabela com:
 - `Game` — nome, pasta e `SeaPlaceIds`.
 - `Window` — `Title`, `SubTitle`, `ScriptFolder`, `LibraryURL` (Wand UI).
 - `Weapons` — opções do dropdown (`Melee`, `Sword`, `Gun`, `Blox Fruit`).
-- `Defaults` — valores iniciais de todas as configurações (farm level, Boss Farm como `SelectedBoss`, `AutoFarmBoss`, `AutoQuestBoss`, `FarmAllBoss`, Bone Farm como `AutoFarmBone`, `AutoQuestBone`, `AutoSpinBone`, Teleport como `SelectedIsland`, `Teleport`, Quest como `AutoSecondSea`, `AutoSaber`, `AutoSaberV2`, e `Noclip`).
-- `Limits` — `Min`, `Max`, `Increment` dos sliders (também usados para limitar valores salvos).
-- `Flags` — nome de cada flag persistida em `ScriptFlags.json` (inclui `SelectedBoss`, `AutoFarmBoss`, `AutoQuestBoss`, `FarmAllBoss`, `AutoFarmBone`, `AutoQuestBone`, `AutoSpinBone`, `SelectedIsland`, `Teleport`, `AutoSecondSea`, `AutoSaber`, `AutoSaberV2` e `Noclip`).
-- `Internal` — constantes de ajuste (alvos máximos, intervalos, distâncias, timeout de NPC, tentativas de `StartQuest`, combo de fruta, `TweenWaterClearance` (piso global contra água, padrão 15), tempos do boss como `BossSpawnWaitTimeout`/`BossKillAdvanceDelay`/`BossQuestRetryCooldown`, parâmetros do portal `UnderwaterWait`/`UnderwaterRetries`/`UnderwaterInsideMinX`/`UnderwaterInsideMaxX`, parâmetros do Bone Farm `BoneCountRefresh`/`BoneSpinInterval`/`BoneSpinCost`, parâmetros do Teleport `TeleportArriveDistance`/`TeleportTravelTimeout`/`TeleportRetryDelay`/`TeleportEntranceWait`/`TeleportEntranceRadius`, parâmetros das quests como `SecondSeaMinLevel`/`SecondSeaDoorWait`/`SecondSeaRoomWait`/`SecondSeaTravelRetry`, `SaberMinLevel`/`SaberPlateWait`/`SaberPlaceRelicRetry`/`SaberExpertWait`, e parâmetros do PvP `SaberV2BountyRequired`/`SaberV2LevelWindow`/`SaberV2TargetTimeout`/`SaberV2BlockedRetry`/`SaberV2KillWait`/`SaberV2KillRotateCooldown`/`SaberV2MaxKillsPerTarget`/`SaberV2ChatScanInterval`/`SaberV2ChatScanWindow`/`SaberV2WaterClearance`).
+- `Defaults` — valores iniciais de todas as configurações (farm level, Farm Chest como `AutoFarmChest`, `StopBySpecialItems`, `ServerHop`, `ChestsBeforeHop`, Boss Farm como `SelectedBoss`, `AutoFarmBoss`, `AutoQuestBoss`, `FarmAllBoss`, Bone Farm como `AutoFarmBone`, `AutoQuestBone`, `AutoSpinBone`, Teleport como `SelectedIsland`, `Teleport`, Quest como `AutoSecondSea`, `AutoSaber`, `AutoSaberV2`, e `Noclip`).
+- `Limits` — `Min`, `Max`, `Increment` dos sliders (também usados para limitar valores salvos), incluindo `ChestsBeforeHop` (`Min = 1`, `Max = 100`, `Increment = 1`).
+- `Flags` — nome de cada flag persistida em `ScriptFlags.json` (inclui `SelectedBoss`, `AutoFarmChest`, `StopBySpecialItems`, `ServerHop`, `ChestsBeforeHop`, `AutoFarmBoss`, `AutoQuestBoss`, `FarmAllBoss`, `AutoFarmBone`, `AutoQuestBone`, `AutoSpinBone`, `SelectedIsland`, `Teleport`, `AutoSecondSea`, `AutoSaber`, `AutoSaberV2` e `Noclip`).
+- `Internal` — constantes de ajuste (alvos máximos `MaxTargets = 12` e `AttackTargetsPerCycle = 2` do combate normal, intervalos, distâncias, timeout de NPC, tentativas de `StartQuest`, combo de fruta, `TweenWaterClearance` (piso global contra água, padrão 15), tempos do boss como `BossSpawnWaitTimeout`/`BossKillAdvanceDelay`/`BossQuestRetryCooldown`, parâmetros do portal `UnderwaterWait`/`UnderwaterRetries`/`UnderwaterInsideMinX`/`UnderwaterInsideMaxX`, parâmetros do Farm Chest `ChestOpenTick`/`ChestOpenTimeout`/`ChestWaitInterval`/`ChestRetryCooldown`/`ChestEmptyHopDelay`/`ChestHopConfirmWait`/`ChestHopRetryDelay`/`ChestHopMaxPages`, parâmetros do Bone Farm `BoneCountRefresh`/`BoneSpinInterval`/`BoneSpinCost`, parâmetros do Teleport `TeleportArriveDistance`/`TeleportTravelTimeout`/`TeleportRetryDelay`/`TeleportEntranceWait`/`TeleportEntranceRadius`, parâmetros das quests como `SecondSeaMinLevel`/`SecondSeaDoorWait`/`SecondSeaRoomWait`/`SecondSeaTravelRetry`, `SaberMinLevel`/`SaberPlateWait`/`SaberPlaceRelicRetry`/`SaberExpertWait`, e parâmetros do PvP `SaberV2BountyRequired`/`SaberV2LevelWindow`/`SaberV2TargetTimeout`/`SaberV2BlockedRetry`/`SaberV2KillWait`/`SaberV2KillRotateCooldown`/`SaberV2MaxKillsPerTarget`/`SaberV2ChatScanInterval`/`SaberV2ChatScanWindow`/`SaberV2WaterClearance`).
 
 Para mudar padrões ou limites, edite apenas `src/games/blox-fruits/config.lua`; o loader do jogo, `core.lua`, `ui.lua` e os módulos leem tudo de lá. Depois rode o build para atualizar `dist/zayro.lua`.
 
@@ -448,6 +513,15 @@ farm:Toggle()
 farm:IsRunning()
 farm:GetStatus()
 farm:GetState()
+
+local chestFarm = hub.Modules.AutoFarmChest
+chestFarm:Start()
+chestFarm:Stop()
+chestFarm:SetEnabled(true / false)
+chestFarm:Toggle()
+chestFarm:IsRunning()
+chestFarm:GetStatus()
+chestFarm:GetState()              -- status, collected, totalCollected, hopCount, lastChest, lastHopJobId, lastError
 
 local boss = hub.Modules.AutoFarmBoss
 boss:Start()                    -- boss selecionado (Settings.SelectedBoss)
@@ -524,14 +598,14 @@ hub.Core.Noclip:IsEnabled()
 hub:Unload()        -- para os módulos, solta mobs, restaura personagem/Noclip, fecha a UI e limpa getgenv().ZayroHub
 ```
 
-Alterações de configuração feitas pelo código devem usar `hub.Ctx.SetSetting("BringMob", false)` para manter toggles/sliders sincronizados com a UI e com as flags persistidas. A Wand UI não expõe `SetValue` para dropdowns; alterações programáticas de `WeaponType`, `SelectedBoss` ou `SelectedIsland` atualizam `Settings` e a lógica dos módulos, mas o texto exibido no dropdown só muda ao recarregar a UI.
+Alterações de configuração feitas pelo código devem usar `hub.Ctx.SetSetting("BringMob", false)` (ou `"ServerHop"`, `"ChestsBeforeHop"`, etc.) para manter toggles/sliders sincronizados com a UI e com as flags persistidas. A Wand UI não expõe `SetValue` para dropdowns; alterações programáticas de `WeaponType`, `SelectedBoss` ou `SelectedIsland` atualizam `Settings` e a lógica dos módulos, mas o texto exibido no dropdown só muda ao recarregar a UI.
 
 ---
 
 ## Como adicionar um novo módulo
 
 1. Crie `src/games/blox-fruits/modules/functions/meu_modulo.lua` retornando `function(ctx) ... return M end`.
-2. Registre no `src/games/blox-fruits/loader.lua` (antes da UI, como `AutoFarmLevel`, `AutoFarmBoss`, `AutoFarmBone`, `Teleport`, `AutoSecondSea`, `AutoSaber` e `AutoSaberV2`), inclusive no `Unload` se o módulo tiver worker.
+2. Registre no `src/games/blox-fruits/loader.lua` (antes da UI, como `AutoFarmLevel`, `AutoFarmChest`, `AutoFarmBoss`, `AutoFarmBone`, `Teleport`, `AutoSecondSea`, `AutoSaber` e `AutoSaberV2`), inclusive no `Unload` se o módulo tiver worker.
 3. Adicione os controles em `src/games/blox-fruits/ui.lua` e, se precisar persistir, a flag em `src/games/blox-fruits/config.lua` (e no pré-carregamento de flags salvas da UI). Se o módulo for uma automação exclusiva, inclua-o em `stopOtherAutomations` e nos callbacks dos outros toggles; se for auxiliar/independente (como o **auto Spin bone**), mantenha-o fora da exclusividade.
 4. Use `ctx.Core` (Tween, Bring, Equip, Combat, leitura de quest, bosses, portal Underwater, `FireTouch`, `FindToolByName`/`EquipToolByName`, Noclip etc.), `ctx.Settings`, `ctx.Notify`, `ctx.SetStatus` e `ctx.SetSetting`.
 5. Rode `cd tools && node build.js`, teste o bundle e publique somente os três arquivos públicos (`loader.lua`, `dist/zayro.lua` e `README.md`).
@@ -540,7 +614,10 @@ Alterações de configuração feitas pelo código devem usar `hub.Ctx.SetSettin
 
 ## Limitações e observações
 
-- O **Auto Farm Level**, o **Auto Farm Boss** e o **Auto Farm Bone** não trocam de sea, ilha ou barco sozinhos: o movimento é por CFrame/teleporte. A única travessia automática especial dos farms é o portal do Underwater City na Sea 1. Para trocar de Sea use os botões da tab **Teleport** (que dependem dos remotes `TravelMain`/`TravelDressrosa`/`TravelZou`).
+- O **Auto Farm Level**, o **Auto Farm Chest**, o **Auto Farm Boss** e o **Auto Farm Bone** não trocam de sea, ilha ou barco sozinhos: o movimento é por CFrame/teleporte. A única travessia automática especial dos farms é o portal do Underwater City na Sea 1. Para trocar de Sea use os botões da tab **Teleport** (que dependem dos remotes `TravelMain`/`TravelDressrosa`/`TravelZou`). O **server hop** do Farm Chest só troca para outro servidor do **mesmo PlaceId**, sem mudar de Sea.
+- O combate normal (armas) envia no máximo **2 alvos por ciclo** (`Internal.AttackTargetsPerCycle = 2`), distribuindo os mobs coletados ao longo dos ciclos; em grupos grandes a limpeza leva mais ciclos do que atacar todos de uma vez. O caminho de **Blox Fruit** (`LeftClickRemote`) continua separado e sem esse limite por ciclo.
+- O **Farm Chest** depende da hierarquia atual do mapa (`Workspace.ChestModels`, tag `_ChestTagged`, baús legados, `MysticIsland.Chests`) e de abrir por toque/proximidade (`firetouchinterest`/`fireproximityprompt`). Se o jogo mudar nomes, atributos ou validação no servidor, alguns baús podem ser pulados ou entrar em cooldown de ~8s; o módulo não garante coleta de baús bloqueados por quest, evento ou anti-cheat. Ele move o `HumanoidRootPart` diretamente até o baú (sem Tween), então chests inacessíveis podem não abrir.
+- O **server hop** do Farm Chest depende de `HttpService:JSONDecode`, da API pública `games.roblox.com/v1/games/{PlaceId}/servers/Public` e de `TeleportService:TeleportToPlaceInstance`. Rate limit, falha de HTTP, lista vazia/só servidores cheios/visitados ou restrição do executor podem impedir o hop; nesses casos o módulo mostra o erro no status e tenta de novo após ~5s. O slider **Chests before server hop** só vale com **server hop** ligado; sem baús por ~1,5s o hop pode acontecer antes do limite. `Stop by special items` verifica apenas `God's Chalice` e `Fist of Darkness` no Backpack/Character e, ao parar, não faz hop.
 - O **Bone Farm** só roda na Sea 3 e depende dos remotes `Bones` (`Check` e `Buy`), das quests `HauntedQuest1`/`HauntedQuest2` e dos spawns do Haunted Castle. O formato de retorno de `Bones Buy` pode variar no servidor; o módulo confirma a contagem antes de comprar, faz backoff em falhas e não compra quando `Bones Check` não retorna um número. O **auto Spin bone** gasta 50 Bones por giro e não garante o prêmio obtido.
 - O **Teleport** usa coordenadas estáticas de `modules/data/islands.lua`; se o mapa do jogo mudar, ajuste as posições/aliases. A tab não recria o dropdown ao trocar de Sea: recarregue o script para atualizar a lista de ilhas da nova Sea. `Sky Island 2`/`Sky Island 3`/`Mansion` dependem de `requestEntrance`; se o servidor mudar o formato do remote, o módulo continua tentando e mostra o erro no status.
 - O **Auto Second Sea** só executa a cadeia da Sea 1 para a Sea 2 quando o jogador já tem Level 700+ e está na Sea 1; ele não farma level, não compra itens e não substitui a progressão normal. Ele depende de `Map.Ice.Door`, dos remotes `DressrosaQuestProgress` (`Detective`/`UseKey` e leitura sem argumentos) e `TravelDressrosa`; a porta abre por proximidade/toque com a Key equipada e `UseKey` é usado como fallback. Se a quest já estiver concluída (`KilledIceBoss`), o módulo apenas chama `TravelDressrosa`. Se o jogo mudar o nome/estrutura desses elementos, ajuste `auto_second_sea.lua`.
