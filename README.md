@@ -1,7 +1,7 @@
 # Zayro Hub — Blox Fruits
 
 Hub modular para **Blox Fruits** com interface feita na **Wand UI (Redz Library V5 Remake)**.
-Inclui **Auto Farm Level** (com **Auto Quest**, **Bring Mob**, **Tween** seguro contra água, **Auto Equip** e **Auto Haki**), **Farm Chest** na tab **Main** (coleta automática de baús com **Tween** seguro, parada por itens especiais e server hop com slider), **Auto Farm Boss** (boss individual ou rotação por Sea), **Bone Farm** na tab **Main** (com **Auto Quest** de bones e **auto Spin bone**), a tab **Quest** com **Auto Second Sea**, **Auto Saber** e **Auto Saber V2**, a tab **Teleport** (viagem entre Seas e teleporte para ilhas) e **Noclip**. O combate normal envia por padrão **todos os alvos coletados (até 12) no mesmo ciclo**, com limite opcional configurável em `Internal.AttackTargetsPerCycle`. A estrutura foi pensada para receber novos módulos e novos jogos.
+Inclui **Auto Farm Level** (com **Auto Quest**, **Bring Mob**, **Tween** seguro contra água, **Auto Equip** e **Auto Haki**), **Farm Chest** na tab **Main** (coleta automática de baús com **Tween** seguro, parada por itens especiais e server hop com slider), **Auto Farm Boss** (boss individual ou rotação por Sea), **Bone Farm** na tab **Main** (com **Auto Quest** de bones e **auto Spin bone**), a tab **Discord** com o convite do servidor oficial, a tab **Quest** com **Auto Second Sea**, **Auto Saber** e **Auto Saber V2**, a tab **Teleport** (viagem entre Seas e teleporte para ilhas) e **Noclip**. O combate normal envia por padrão **todos os alvos coletados (até 12) no mesmo ciclo**, com limite opcional configurável em `Internal.AttackTargetsPerCycle`. A estrutura foi pensada para receber novos módulos e novos jogos.
 
 Repositório público (distribuição): `https://github.com/Pixelpv/zayrohub` (branch `main`)
 Repositório privado (desenvolvimento): `https://github.com/Pixelpv/zayro` (branch `main`)
@@ -103,7 +103,7 @@ Isso gera `dist/zayro.lua` na raiz do clone privado. Para gerar também uma vers
 ## Interface (Wand UI)
 
 Janela **Zayro Hub** / subtítulo **Blox Fruits** / pasta de flags `ZayroHub`.
-A ordem das tabs é **Main → Quest → Teleport → Settings**.
+A ordem das tabs é **Main → Discord → Quest → Teleport → Settings**.
 
 ### Tab Main
 
@@ -174,6 +174,14 @@ A ordem das tabs é **Main → Quest → Teleport → Settings**.
 - `Auto Saber V2: waiting for a player with similar level (Lv 300)...`
 - `Teleported to Jungle (Sea 1).`
 - `Traveling to Desert (Sea 1)...`
+
+### Tab Discord
+
+Fica logo ao lado da tab **Main** e não possui flags de automação.
+
+- **Seção Community:** mostra o cartão de convite do servidor oficial do Zayro Hub usando `AddDiscordInvite` da Wand UI, com o link `https://discord.gg/aRNrnpneCa`. O botão nativo do cartão copia o convite para a área de transferência.
+- O link também aparece no parágrafo **Server Invite** e no botão **Copy Discord link**, que copia o convite e confirma com uma notificação; se o executor não permitir copiar, a notificação mostra o link completo.
+- O convite pode ser alterado em `Window.DiscordInvite` no `config.lua`.
 
 ### Tab Quest
 
@@ -491,7 +499,7 @@ O tratamento do portal do Underwater City vale **somente na Sea 1** e é automá
 O arquivo retorna uma tabela com:
 
 - `Game` — nome, pasta e `SeaPlaceIds`.
-- `Window` — `Title`, `SubTitle`, `ScriptFolder`, `LibraryURL` (Wand UI).
+- `Window` — `Title`, `SubTitle`, `ScriptFolder`, `LibraryURL` (Wand UI) e `DiscordInvite` (convite do servidor Discord, padrão `https://discord.gg/aRNrnpneCa`).
 - `Weapons` — opções do dropdown (`Melee`, `Sword`, `Gun`, `Blox Fruit`).
 - `Defaults` — valores iniciais de todas as configurações (farm level, Farm Chest como `AutoFarmChest`, `StopBySpecialItems`, `ServerHop`, `ChestsBeforeHop`, Boss Farm como `SelectedBoss`, `AutoFarmBoss`, `AutoQuestBoss`, `FarmAllBoss`, Bone Farm como `AutoFarmBone`, `AutoQuestBone`, `AutoSpinBone`, Teleport como `SelectedIsland`, `Teleport`, Quest como `AutoSecondSea`, `AutoSaber`, `AutoSaberV2`, e `Noclip`).
 - `Limits` — `Min`, `Max`, `Increment` dos sliders (também usados para limitar valores salvos), incluindo `ChestsBeforeHop` (`Min = 1`, `Max = 100`, `Increment = 1`).
