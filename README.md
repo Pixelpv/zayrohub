@@ -1,7 +1,7 @@
 # Zayro Hub — Blox Fruits
 
 Hub modular para **Blox Fruits** com interface feita na **Wand UI (Redz Library V5 Remake)**.
-Inclui **Auto Farm Level** (com **Auto Quest**, **Bring Mob**, **Tween** seguro contra água, **Auto Equip** e **Auto Haki**), **Farm Chest** na tab **Main** (coleta automática de baús com **Tween** seguro, parada por itens especiais e server hop com slider), **Auto Farm Boss** (boss individual ou rotação por Sea), **Bone Farm** na tab **Main** (com **Auto Quest** de bones e **auto Spin bone**), a tab **Discord** com o convite do servidor oficial, a tab **Quest** com **Auto Second Sea**, **Auto Saber** e **Auto Saber V2**, a tab **Teleport** (viagem entre Seas, teleporte para ilhas, entrada automática na **Submerged Island** da Sea 3 via `RF/SubmarineWorkerSpeak` e entrada/saída automática do **Cursed Ship** na Sea 2) e **Noclip**. O **Auto Farm Level** atualiza a lista de NPCs continuamente e coleta todos os NPCs vivos agrupados dentro de `AttackDistance` (`Internal.AutoFarmMaxTargets = 0` = sem corte na coleta), sem ficar preso a um único alvo nem esperar o respawn de um NPC enquanto outros da onda ainda estão vivos. O envio M1 segue o sistema do **Bacon Hub (OPEM)**: no máximo **10 alvos por pacote** (`Internal.FastAttackMaxTargets = 10`, primário + até 9 extras), com rotação por menos atacado recentemente para cobrir todos os alvos coletados; `RegisterAttack` usa `0.43` + combo do moveset, hits via `Global.SendHitsToServer` quando disponível, partes `Head` e Bring Mob com checagem de ownership e espaçamento de 2,5 studs. `Internal.AttackTargetsPerCycle` com valor positivo sobrescreve o limite por pacote. A estrutura foi pensada para receber novos módulos e novos jogos.
+Inclui **Auto Farm Level** (com **Auto Quest**, **Bring Mob**, **Tween** seguro contra água, **Auto Equip** e **Auto Haki**), **Farm Chest** na tab **Main** (coleta automática de baús com **Tween** seguro, parada por itens especiais e server hop com slider), **Auto Farm Boss** (boss individual ou rotação por Sea), **Bone Farm** na tab **Main** (com **Auto Quest** de bones e **auto Spin bone**), a tab **Discord** com o convite do servidor oficial, a tab **Quest** com **Auto Second Sea**, **Auto Saber** e **Auto Saber V2**, a tab **Teleport** (viagem entre Seas, teleporte para ilhas, entrada automática na **Submerged Island** da Sea 3 via `RF/SubmarineWorkerSpeak` e entrada/saída automática do **Cursed Ship** na Sea 2), a tab **Fruit / Stats** (Fruit Sniper, Auto Collect Fruits, Auto Buy Fruits, Auto Fruits Hop, Auto Random Fruit, Auto Store Fruit e upgrades automáticos de stats) e **Noclip**. O **Auto Progression** coordena **Auto Farm Level** e **Auto Second Sea** com toggles independentes, e um gerenciador central de prioridade pausa o **Auto Farm Level** sem desligar toggles enquanto ações de **Fruit / Stats** executam. O **Auto Farm Level** atualiza a lista de NPCs continuamente e coleta todos os NPCs vivos agrupados dentro de `AttackDistance` (`Internal.AutoFarmMaxTargets = 0` = sem corte na coleta), sem ficar preso a um único alvo nem esperar o respawn de um NPC enquanto outros da onda ainda estão vivos. O envio M1 segue o sistema do **Bacon Hub (OPEM)**: no máximo **10 alvos por pacote** (`Internal.FastAttackMaxTargets = 10`, primário + até 9 extras), com rotação por menos atacado recentemente para cobrir todos os alvos coletados; `RegisterAttack` usa `0.43` + combo do moveset, hits via `Global.SendHitsToServer` quando disponível, partes `Head` e Bring Mob com checagem de ownership e espaçamento de 2,5 studs. `Internal.AttackTargetsPerCycle` com valor positivo sobrescreve o limite por pacote. A estrutura foi pensada para receber novos módulos e novos jogos.
 
 Repositório público (distribuição): `https://github.com/Pixelpv/zayrohub` (branch `main`)
 Repositório privado (desenvolvimento): `https://github.com/Pixelpv/zayro` (branch `main`)
@@ -67,7 +67,10 @@ zayro/                              # privado (desenvolvimento)
 │               │   ├── teleport.lua            # Teleport: botões de Sea, ilhas, portal e requestEntrance
 │               │   ├── auto_second_sea.lua     # Quest: Auto Second Sea (Sea 1 -> Sea 2)
 │               │   ├── auto_saber.lua          # Quest: Auto Saber (puzzle completo da Saber)
-│               │   └── auto_saber_v2.lua       # Quest: Auto Saber V2 (upgrade PvP da Saber)
+│               │   ├── auto_saber_v2.lua       # Quest: Auto Saber V2 (upgrade PvP da Saber)
+│               │   ├── priority.lua            # prioridade central: lease Fruit/Stats + bloqueio por automações exclusivas
+│               │   ├── auto_progression.lua    # coordena Auto Farm Level <-> Auto Second Sea no level 700
+│               │   └── fruit_stats.lua         # tab Fruit / Stats: frutas, gacha, storage, hop e AddPoint
 │               └── data/
 │                   ├── quests.lua           # quests estáticas (fallback), kills, blacklist, times
 │                   ├── spawns.lua           # spawns estáticos (fallback) dos mobs
@@ -103,7 +106,7 @@ Isso gera `dist/zayro.lua` na raiz do clone privado. Para gerar também uma vers
 ## Interface (Wand UI)
 
 Janela **Zayro Hub** / subtítulo **Blox Fruits** / pasta de flags `ZayroHub`.
-A ordem das tabs é **Main → Discord → Quest → Teleport → Settings**.
+A ordem das tabs é **Main → Discord → Quest → Teleport → Fruit / Stats → Settings**.
 
 ### Tab Main
 
@@ -198,9 +201,9 @@ Fica logo ao lado da tab **Main** e não possui flags de automação.
 | Auto Saber (toggle) | `AutoSaber` | `false` | Completa o puzzle da Saber na Sea 1: placas → Tocha → Deserto → Cup → Mob Leader → Relic → Saber Expert (requer Level 200+). |
 | Auto Saber V2 (toggle) | `AutoSaberV2` | `false` | Atualiza a Saber para **Saber V2**: requer Saber V1 no inventário, 1.000.000 de Bounty/Honor e uma kill PvP válida em jogador de nível similar. Funciona em qualquer Sea e usa o Tween seguro contra água compartilhado, com margem extra de altitude. |
 
-Os modos de automação — **Auto Farm Level**, **Auto Farm Chest**, **Auto Farm Boss** (individual ou **Farm all Boss**), **Auto Farm Bone**, **Teleport** (toggle de ilha), **Auto Second Sea**, **Auto Saber** e **Auto Saber V2** — são mutuamente exclusivos: ligar um desliga e sincroniza os outros. `AutoQuest`, `AutoQuestBoss` e `AutoQuestBone` são opções auxiliares e não param módulos quando alteradas. O **auto Spin bone** roda de forma independente: não interrompe nem é interrompido pelas automações exclusivas, e o status dele não sobrescreve o status de uma automação principal (inclusive **Farm Chest**). O **Auto Equip** e o **Auto Haki** continuam funcionando com qualquer um dos módulos rodando, inclusive **Farm Chest**, Bone Farm e Teleport.
+Os modos de automação — **Auto Farm Level**, **Auto Farm Chest**, **Auto Farm Boss** (individual ou **Farm all Boss**), **Auto Farm Bone**, **Teleport** (toggle de ilha), **Auto Second Sea**, **Auto Saber** e **Auto Saber V2** — são mutuamente exclusivos: ligar um desliga e sincroniza os outros, com a exceção coordenada de **Auto Farm Level** e **Auto Second Sea**, que mantêm toggles independentes e são arbitrados pelo **Auto Progression** (veja abaixo). `AutoQuest`, `AutoQuestBoss` e `AutoQuestBone` são opções auxiliares e não param módulos quando alteradas. O **auto Spin bone** roda de forma independente: não interrompe nem é interrompido pelas automações exclusivas, e o status dele não sobrescreve o status de uma automação principal (inclusive **Farm Chest**). O **Auto Equip** e o **Auto Haki** continuam funcionando com qualquer um dos módulos rodando, inclusive **Farm Chest**, Bone Farm e Teleport.
 
-Ao concluir, **Auto Second Sea**, **Auto Saber** e **Auto Saber V2** desligam o próprio toggle e salvam a flag como desligada. O **Farm Chest** também desliga e sincroniza o próprio toggle/flag quando para por item especial (`God's Chalice` ou `Fist of Darkness`) com **Stop by special items** ligado, sem fazer hop nesse caso. Se o **Auto Saber** for iniciado fora da Sea 1 (ou com a Saber já possuída), ele encerra imediatamente e desliga o toggle. Se o **Auto Saber V2** for iniciado sem a Saber V1 ou com menos de 1.000.000 de Bounty/Honor, ele encerra imediatamente, informa o requisito e desliga o toggle. Se o **Auto Second Sea** for ligado já na Sea 2 (ou em outra Sea que não a Sea 1), nada acontece: nenhum status, notificação ou remote é disparado e o toggle apenas volta para desligado. Se a quest da Sea 2 já estiver concluída (`KilledIceBoss`), o **Auto Second Sea** pula Detective/porta/boss e só chama `TravelDressrosa`.
+Ao concluir, **Auto Second Sea** (quando iniciado sozinho), **Auto Saber** e **Auto Saber V2** desligam o próprio toggle e salvam a flag como desligada. Quando **Auto Farm Level** e **Auto Second Sea** estão ambos ligados, a transição do level 700 preserva os dois toggles ligados (veja **Auto Progression**). O **Farm Chest** também desliga e sincroniza o próprio toggle/flag quando para por item especial (`God's Chalice` ou `Fist of Darkness`) com **Stop by special items** ligado, sem fazer hop nesse caso. Se o **Auto Saber** for iniciado fora da Sea 1 (ou com a Saber já possuída), ele encerra imediatamente e desliga o toggle. Se o **Auto Saber V2** for iniciado sem a Saber V1 ou com menos de 1.000.000 de Bounty/Honor, ele encerra imediatamente, informa o requisito e desliga o toggle. Se o **Auto Second Sea** for ligado já na Sea 2 (ou em outra Sea que não a Sea 1), nada acontece: nenhum status, notificação ou remote é disparado e o toggle apenas volta para desligado. Se a quest da Sea 2 já estiver concluída (`KilledIceBoss`), o **Auto Second Sea** pula Detective/porta/boss e só chama `TravelDressrosa`.
 
 ### Tab Teleport
 
@@ -227,6 +230,33 @@ Ao concluir, **Auto Second Sea**, **Auto Saber** e **Auto Saber V2** desligam o 
 - Desligar o **Teleport** ou descarregar o script (`Unload`) encerra o worker, para o Tween, solta o Bring e restaura rotação/velocidade do personagem.
 - A lista do dropdown é montada para a Sea atual no instante da criação da UI (estilo PiHub). Se você trocar de Sea pelos botões, recarregue o script para atualizar as opções da nova Sea.
 
+### Tab Fruit / Stats
+
+Fica entre **Teleport** e **Settings** e não usa flags auxiliares além dos próprios toggles e do dropdown.
+
+**Seção Fruit**
+
+| Controle | Flag | Padrão | O que faz |
+| --- | --- | --- | --- |
+| Select Fruit Sniper (dropdown) | `SelectedFruitSniper` | `Dragon-Dragon` | Fruta monitorada pelo **Fruit Sniper** e pelo **Auto Fruits Hop**; a lista inclui nomes atuais e renomeados (`Dough`/`Mochi`, `Lightning`/`Rumble`, `Creation`/`Barrier` etc.). |
+| Fruit Sniper (toggle) | `FruitSniper` | `false` | Consulta `CommF_:InvokeServer("GetFruits", false)` e compra a fruta selecionada quando ela aparece em promoção (`PurchaseRawFruit(selected, false)`), respeitando saldo de Beli, cooldown e backoff. Também coleta a fruta selecionada se ela estiver solta no mundo. |
+| Auto Collect Fruits (toggle) | `AutoCollectFruits` | `false` | Encontra frutas soltas no `Workspace` (Tools com `EatRemote` fora de modelos com Humanoid), viaja até a mais próxima com `Core.TravelTo` e dispara toque seguro; tenta novamente com cooldown e limite de tentativas. |
+| Auto Buy Fruits (toggle) | `AutoBuyFruits` | `false` | Compra frutas em promoção na loja dentro do saldo de Beli, em ordem determinística, com cooldown e proteção contra compra duplicada junto ao **Fruit Sniper**. |
+| Auto Fruits Hop (toggle) | `AutoFruitsHop` | `false` | Verifica se a fruta selecionada está na loja ou solta no mundo; quando ausente, reutiliza o server hop do **Farm Chest** (a partir da página 1) e repete após falha. |
+| Auto Random Fruit (toggle) | `AutoRandomFruit` | `false` | Usa `ReplicatedStorage.Controllers.GachaClient` (`CheckGachaAsync("ZiolesGacha", "Blox Fruit Gacha")` e, somente com `RequirementsMet == true`, `PurchaseGachaAsync("ZiolesGacha")`); sem o controller, usa o fallback legado `CommF_` (`Cousin`/`Check` e `Buy`). |
+| Auto Store Fruit (toggle) | `AutoStoreFruit` | `false` | Detecta frutas físicas no personagem/Backpack (Tool com `OriginalName` e `EatRemote`), equipa e chama `CommF_:InvokeServer("StoreFruit", originalName, fruit)`, restaurando a ferramenta equipada; falha numérica indica storage cheio e falhas têm cooldown. |
+
+**Seção Stats**
+
+| Controle | Flag | Padrão | O que faz |
+| --- | --- | --- | --- |
+| Auto Upgrade Blox Fruit (toggle) | `AutoUpgradeBloxFruit` | `false` | Distribui `Data.Points` com `AddPoint` no stat `Demon Fruit`, em lotes de até 50 e respeitando o `LevelCap`. |
+| Auto Upgrade Sword (toggle) | `AutoUpgradeSword` | `false` | Distribui pontos no stat `Sword` com `AddPoint`. |
+| Auto Upgrade Defense (toggle) | `AutoUpgradeDefense` | `false` | Distribui pontos no stat `Defense` com `AddPoint`. |
+| Auto Upgrade Energy (toggle) | `AutoUpgradeEnergy` | `false` | Distribui pontos no stat `Melee` (a stat de Energy no jogo) com `AddPoint`. |
+
+Os toggles de **Fruit / Stats** têm prioridade sobre o **Auto Farm Level**: quando uma ação incompatível vai executar (viagem/coleta, compra, gacha, armazenamento, hop ou `AddPoint`), o gerenciador central adquire um lease de alta prioridade, pausa o **Auto Farm Level** sem desligar o toggle e libera o farm automaticamente ao terminar. Enquanto uma automação exclusiva (Boss/All Boss, Farm Chest, Bone Farm, Teleport, Auto Second Sea, Saber ou Saber V2) estiver rodando, as ações de **Fruit / Stats** aguardam; iniciar uma automação exclusiva cancela uma ação de **Fruit / Stats** em andamento sem apagar os toggles. Os toggles de **Fruit / Stats** nunca são desligados automaticamente pelo controle de prioridade.
+
 ### Tab Settings
 
 **Seção Farm Config**
@@ -249,7 +279,7 @@ Ao concluir, **Auto Second Sea**, **Auto Saber** e **Auto Saber V2** desligam o 
 | --- | --- | --- | --- |
 | Noclip (toggle) | `Noclip` | `false` | Desliga `CanCollide` das partes do personagem e restaura os valores originais ao desligar/descarregar. |
 
-Todas as flags são salvas automaticamente pela Wand em `ZayroHub/ScriptFlags.json` e restauradas na próxima execução (o `loader.lua` raiz limpa a instância antiga antes de criar a nova). Antes de criar os toggles, a UI pré-carrega as flags salvas em `Settings`, para um módulo iniciado por flag (por exemplo `AutoFarmChest=0`, `AutoFarmBoss=0`, `AutoFarmBone=0`, `Teleport=0` ou `AutoSaber=0`) já começar com o boss, a quest, a ilha, os sliders e o estado correto. `SelectedIsland` é resolvido para a Sea atual antes de criar o toggle **Teleport**. As flags de toggle `AutoFarmLevel`, `AutoFarmChest`, `StopBySpecialItems`, `ServerHop`, `AutoFarmBoss`, `FarmAllBoss`, `AutoFarmBone`, `AutoSpinBone`, `Teleport`, `AutoSecondSea`, `AutoSaber`, `AutoSaberV2`, `AutoQuest`, `AutoQuestBoss` e `AutoQuestBone` seguem a mesma regra (`0` = ligado, `1` = desligado). O slider `ChestsBeforeHop` salva o valor numérico inteiro entre 1 e 100.
+Todas as flags são salvas automaticamente pela Wand em `ZayroHub/ScriptFlags.json` e restauradas na próxima execução (o `loader.lua` raiz limpa a instância antiga antes de criar a nova). Antes de criar os toggles, a UI pré-carrega as flags salvas em `Settings`, para um módulo iniciado por flag (por exemplo `AutoFarmChest=0`, `AutoFarmBoss=0`, `AutoFarmBone=0`, `Teleport=0` ou `AutoSaber=0`) já começar com o boss, a quest, a ilha, os sliders e o estado correto. `SelectedIsland` é resolvido para a Sea atual antes de criar o toggle **Teleport**. As flags de toggle `AutoFarmLevel`, `AutoFarmChest`, `StopBySpecialItems`, `ServerHop`, `AutoFarmBoss`, `FarmAllBoss`, `AutoFarmBone`, `AutoSpinBone`, `Teleport`, `AutoSecondSea`, `AutoSaber`, `AutoSaberV2`, `AutoQuest`, `AutoQuestBoss`, `AutoQuestBone`, `FruitSniper`, `AutoCollectFruits`, `AutoBuyFruits`, `AutoFruitsHop`, `AutoRandomFruit`, `AutoStoreFruit`, `AutoUpgradeBloxFruit`, `AutoUpgradeSword`, `AutoUpgradeDefense` e `AutoUpgradeEnergy` seguem a mesma regra (`0` = ligado, `1` = desligado). O dropdown `SelectedFruitSniper` salva o nome da fruta selecionada e valores inválidos caem na primeira opção válida. O slider `ChestsBeforeHop` salva o valor numérico inteiro entre 1 e 100.
 
 ---
 
@@ -437,16 +467,49 @@ O módulo `modules/functions/teleport.lua` usa `modules/data/islands.lua` (Sea 1
 
 ## Como o Auto Second Sea funciona
 
-O módulo `modules/functions/auto_second_sea.lua` executa a cadeia de quest que libera a Sea 2. Ele só roda na **Sea 1** e com **Level 700+**; abaixo disso continua ativo apenas mostrando `Auto Second Sea requires Level 700 (current N)`. Se já estiver na **Sea 2** (ou em outra Sea que não a Sea 1) ao ligar o toggle, o módulo não executa nada: não mostra status, não envia notificação, não chama remotes e apenas desliga o toggle silenciosamente. Ao chegar na Sea 2 depois de concluir a cadeia, mostra `Auto Second Sea complete - now in Sea 2!`, desliga o toggle e salva a flag como desligada.
+O módulo `modules/functions/auto_second_sea.lua` executa a cadeia de quest que libera a Sea 2. Ele só roda na **Sea 1** e com **Level 700+**; abaixo disso continua ativo apenas mostrando `Auto Second Sea requires Level 700 (current N)`. Se já estiver na **Sea 2** (ou em outra Sea que não a Sea 1) ao ligar o toggle, o módulo não executa nada: não mostra status, não envia notificação, não chama remotes e apenas desliga o toggle silenciosamente. Ao chegar na Sea 2 depois de concluir a cadeia, mostra `Auto Second Sea complete - now in Sea 2!` e, quando iniciado sozinho, desliga o toggle e salva a flag como desligada; no handoff coordenado com **Auto Farm Level** (ambos os toggles ligados), o toggle é preservado (veja **Auto Progression**).
 
 0. **Quest já concluída:** consulta `CommF_:InvokeServer("DressrosaQuestProgress")` sem argumentos (retorna `TalkedDetective`, `UsedKey`, `KilledIceBoss`). Se `KilledIceBoss` já estiver marcado, pula todas as etapas abaixo e chama **somente** `TravelDressrosa`, sem viajar até o Detective, a porta ou o Ice Admiral.
 1. **Detective / Key:** viaja até o Military Detective (`(4852.29, 5.65, 718.53)`), equipa o Bring fora do caminho e chama `CommF_:InvokeServer("DressrosaQuestProgress", "Detective")` já perto do NPC. Se a Key ainda não aparecer, espera e tenta de novo a cada ~1s.
 2. **Porta do gelo:** com a Key no inventário, viaja até o ponto da porta (`(1294.54, 23.65, -1362.72)`), para o Tween, equipa a Key e fica no local disparando toque seguro (`firetouchinterest`/`Touched`) na `Map.Ice.Door`. Além disso, enquanto a Key ainda estiver no inventário e a porta não abrir, chama `DressrosaQuestProgress("UseKey")` como fallback a cada ~0,8s. Se a porta já estiver aberta (ou `UsedKey` já estiver marcado), essa etapa é pulada.
 3. **Ice Admiral:** com a porta aberta, procura `Ice Admiral [Lv. 700] [Boss]` pelo resolvedor de bosses do `core.lua`. Se ainda não estiver carregado, vai até a sala do boss (`(1212.38, 21.40, -1429.64)`). Durante a luta usa os mesmos helpers compartilhados: Tween em direção ao boss, Auto Haki, ataque M1 e Auto Equip. Se o tipo escolhido for `Blox Fruit`, ele tenta `Sword` e depois `Melee` como fallback físico (o Ice Admiral é imune a dano elemental).
 4. **TravelDressrosa:** depois que o Ice Admiral morre (ou se ele já estava morto antes de iniciar), o módulo espera o servidor registrar a morte e chama `CommF_:InvokeServer("TravelDressrosa")`, repetindo a cada ~5s se ainda não houver teleporte. Se a porta já estava aberta e nenhum boss aparecer na sala após ~2,5s, ele também tenta `TravelDressrosa` para cobrir o caso de a quest já estar pronta.
-5. **Conclusão:** ao detectar `PlaceId` da Sea 2, mostra `Auto Second Sea complete - now in Sea 2!`, desliga o toggle e salva `AutoSecondSea` como desligado. O status ao vivo informa cada etapa (`requesting Key`, `unlocking Ice door`, `defeating Ice Admiral`, `traveling to Second Sea` etc.).
+5. **Conclusão:** ao detectar `PlaceId` da Sea 2, mostra `Auto Second Sea complete - now in Sea 2!`; no uso sozinho desliga o toggle e salva `AutoSecondSea` como desligado, e no handoff do **Auto Progression** mantém o toggle ligado. O status ao vivo informa cada etapa (`requesting Key`, `unlocking Ice door`, `defeating Ice Admiral`, `traveling to Second Sea` etc.).
 
 O módulo usa `ctx.Core` para Tween, Bring (soltando mobs ao viajar), Equip, Combat, leitura de level/Sea e resolução de boss, e `ctx.SetSetting` para manter UI, `Settings` e flags sincronizados.
+
+---
+
+## Como o Auto Progression funciona
+
+O módulo `modules/functions/auto_progression.lua` coordena **Auto Farm Level** e **Auto Second Sea** sem duplicar workers:
+
+- Os toggles das duas funções ficam independentes. Com apenas um ligado, ele funciona como antes; **Auto Second Sea** sozinho continua desligando o próprio toggle ao concluir.
+- Com os dois ligados e level abaixo de **700**, o **Auto Second Sea** é suspenso (`StopPreserveToggle`) sem apagar o toggle e apenas o **Auto Farm Level** executa.
+- Ao atingir o level **700** (na Sea 1), o **Auto Progression** pausa o **Auto Farm Level** sem desligar o toggle, inicia o **Auto Second Sea** com `preserveToggleOnComplete = true` e mantém somente a missão executando.
+- Quando a transição para a Sea 2 é confirmada, o **Auto Farm Level** é liberado e retomado, os dois toggles permanecem ligados e a transição é marcada como concluída para impedir loops de reinício do **Auto Second Sea**. Desligar o toggle do **Auto Second Sea** durante o handoff cancela a missão e devolve a execução ao farm.
+- Se uma automação exclusiva (Boss, Farm Chest, Bone Farm, Teleport, Saber etc.) ou um lease de **Fruit / Stats** estiver ativo, o handoff aguarda em vez de iniciar outro worker em paralelo.
+
+O coordenador roda a cada `Internal.ProgressionTick` (~0,1s) e também é chamado imediatamente pelos callbacks de toggle e pelo gerenciador de prioridade.
+
+## Como a prioridade central e a tab Fruit / Stats funcionam
+
+O módulo `modules/functions/priority.lua` é a autoridade central de execução, sem desligar toggles:
+
+- **Lease de alta prioridade:** ações de **Fruit / Stats** adquirem um único lease (`Acquire("FruitStats", motivo)`). Enquanto o lease está ativo, o **Auto Farm Level** é pausado pelo motivo `FruitStats`; ao liberar (`Release`/`CanContinue`), o farm retoma automaticamente. Os toggles e flags continuam intactos.
+- **Bloqueio por automações exclusivas:** **Auto Farm Boss**, **Auto Farm Bone**, **Auto Farm Chest**, **Auto Second Sea**, **Teleport**, **Auto Saber** e **Auto Saber V2** bloqueiam a aquisição do lease. Iniciar uma automação dessas chama `NotifyAutomationStarting`, invalida uma ação de **Fruit / Stats** em andamento (cancelando `TravelTo`/Tween via `CanContinue`) e cria um bloqueio curto de 0,6s, sem alterar os toggles de **Fruit / Stats**.
+- **Auto Farm Level e Auto Second Sea:** são coordenados pelo **Auto Progression** em vez de serem tratados como bloqueio externo; o farm é pausável e o **Fruit / Stats** tem prioridade sobre ele, enquanto o **Auto Second Sea** só inicia quando não há lease ativo.
+
+O worker de `modules/functions/fruit_stats.lua` lê `Settings` a cada ~0,1s e só adquire o lease ao executar uma ação incompatível: viagem/toque em fruta solta, compra de fruta, gacha, armazenamento ou `AddPoint`. Scans passivos (por exemplo checar loja ou procurar fruta) não pausam o farm.
+
+- **Fruit Sniper / Auto Buy Fruits:** usam `CommF_:InvokeServer("GetFruits", false)` com cache curto de 0,5s. O parser aceita entradas com `ColorName`, `Name` ou a chave da tabela, além de aliases de renomeação (`Mochi`/`Dough`, `Rumble`/`Lightning`, `Barrier`/`Creation`). A compra chama `CommF_:InvokeServer("PurchaseRawFruit", nome, false)`, checa Beli quando o preço está disponível, aplica cooldown/backoff e compartilha uma lista de compras recentes para o **Auto Buy** não comprar de novo a fruta que o **Fruit Sniper** acabou de comprar (e vice-versa).
+- **Auto Collect Fruits:** varre `Workspace` por `Tool` com `EatRemote`, ignora frutas dentro de modelos com `Humanoid`, escolhe a mais próxima, usa `Core.TravelTo` + toque seguro e registra tentativas por fruta (cooldown ~4s, até 5 tentativas, depois ~60s de ignore). O **Fruit Sniper** também coleta a fruta selecionada quando ela está solta no mundo.
+- **Auto Fruits Hop:** só troca de servidor quando a fruta selecionada não aparece na loja nem solta no mundo. Reutiliza `AutoFarmChest:HopServer` (mesma busca HTTP/`__ServerBrowser`, a partir da página 1, sem `TeleportService`), atualiza `lastHopJobId`, incrementa `hopCount` só após confirmar `game.JobId` e mostra `Auto Fruits Hop: server hop failed (<motivo>); retrying...` em falha. Se a consulta da loja falhar, aguarda e tenta de novo em vez de trocar de servidor às cegas.
+- **Auto Random Fruit:** prefere `ReplicatedStorage.Controllers.GachaClient` com `CheckGachaAsync("ZiolesGacha", "Blox Fruit Gacha")` e só compra com `RequirementsMet == true` usando `PurchaseGachaAsync("ZiolesGacha")`; se o controller não existir, usa o fallback legado `CommF_` (`Cousin`/`Check` e `Cousin`/`Buy`). Erros e requisitos não atendidos fazem backoff.
+- **Auto Store Fruit:** procura Tools com atributo `OriginalName` e `EatRemote` no personagem/Backpack, equipa cada uma, chama `StoreFruit(originalName, fruit)` e restaura a ferramenta originalmente equipada. `true` confirma o armazenamento, resultado numérico indica storage cheio e falhas entram em cooldown de ~15s por fruta.
+- **Stats:** lê `Data.Points`, `Data.Stats[stat].Level` e `LevelCap` (fallback 2450), alterna round-robin entre os toggles ativos e chama `AddPoint(stat, quantidade)` em lotes de até 50 com intervalo de ~0,35s. Mapeamento: **Blox Fruit** → `Demon Fruit`, **Sword** → `Sword`, **Defense** → `Defense`, **Energy** → `Melee`.
+
+O `Unload` para o coordenador, o worker de **Fruit / Stats**, reseta a prioridade e encerra os demais módulos antes de destruir a UI.
 
 ---
 
@@ -514,10 +577,11 @@ O arquivo retorna uma tabela com:
 - `Game` — nome, pasta e `SeaPlaceIds`.
 - `Window` — `Title`, `SubTitle`, `ScriptFolder`, `LibraryURL` (Wand UI) e `DiscordInvite` (convite do servidor Discord, padrão `https://discord.gg/aRNrnpneCa`).
 - `Weapons` — opções do dropdown (`Melee`, `Sword`, `Gun`, `Blox Fruit`).
-- `Defaults` — valores iniciais de todas as configurações (farm level, Farm Chest como `AutoFarmChest`, `StopBySpecialItems`, `ServerHop`, `ChestsBeforeHop`, Boss Farm como `SelectedBoss`, `AutoFarmBoss`, `AutoQuestBoss`, `FarmAllBoss`, Bone Farm como `AutoFarmBone`, `AutoQuestBone`, `AutoSpinBone`, Teleport como `SelectedIsland`, `Teleport`, Quest como `AutoSecondSea`, `AutoSaber`, `AutoSaberV2`, e `Noclip`).
+- `FruitOptions` — opções do dropdown **Select Fruit Sniper** (nomes atuais e renomeados de frutas, como `Dragon-Dragon`, `Leopard-Leopard`, `Dough-Dough`/`Mochi-Mochi`, `Lightning-Lightning`/`Rumble-Rumble`, `Creation-Creation`/`Barrier-Barrier`).
+- `Defaults` — valores iniciais de todas as configurações (farm level, Farm Chest como `AutoFarmChest`, `StopBySpecialItems`, `ServerHop`, `ChestsBeforeHop`, Boss Farm como `SelectedBoss`, `AutoFarmBoss`, `AutoQuestBoss`, `FarmAllBoss`, Bone Farm como `AutoFarmBone`, `AutoQuestBone`, `AutoSpinBone`, Teleport como `SelectedIsland`, `Teleport`, Quest como `AutoSecondSea`, `AutoSaber`, `AutoSaberV2`, Fruit / Stats como `SelectedFruitSniper`, `FruitSniper`, `AutoCollectFruits`, `AutoBuyFruits`, `AutoFruitsHop`, `AutoRandomFruit`, `AutoStoreFruit`, `AutoUpgradeBloxFruit`, `AutoUpgradeSword`, `AutoUpgradeDefense`, `AutoUpgradeEnergy`, e `Noclip`).
 - `Limits` — `Min`, `Max`, `Increment` dos sliders (também usados para limitar valores salvos), incluindo `ChestsBeforeHop` (`Min = 1`, `Max = 100`, `Increment = 1`).
-- `Flags` — nome de cada flag persistida em `ScriptFlags.json` (inclui `SelectedBoss`, `AutoFarmChest`, `StopBySpecialItems`, `ServerHop`, `ChestsBeforeHop`, `AutoFarmBoss`, `AutoQuestBoss`, `FarmAllBoss`, `AutoFarmBone`, `AutoQuestBone`, `AutoSpinBone`, `SelectedIsland`, `Teleport`, `AutoSecondSea`, `AutoSaber`, `AutoSaberV2` e `Noclip`).
-- `Internal` — constantes de ajuste (alvos máximos genéricos `MaxTargets = 12`, `AutoFarmMaxTargets = 0` do Auto Farm Level (0 = coleta todos os NPCs vivos agrupados dentro de `AttackDistance`; valor positivo limita a coleta com rotação LRU), `AutoFarmGroupRadius = 90` (distância máxima para agrupar NPCs, limitada por `AttackDistance`), `FastAttackMaxTargets = 10` (máximo de alvos por pacote M1, primário + extras, igual ao `Fast Targets = 10` do OPEM/Bacon Hub; `AttackTargetsPerCycle = 0` usa esse padrão e um valor positivo sobrescreve o limite com rotação LRU), `AttackCooldownArgument = 0.43` (primeiro argumento de `RegisterAttack`), `BringSpacing = 2.5`/`BringOwnershipCheck = true`/`SimulationRadiusRefresh = 0.05` do Bring estilo OPEM, intervalos, distâncias, timeout de NPC, tentativas de `StartQuest`, combo de fruta, `TweenWaterClearance` (piso global contra água, padrão 15), tempos do boss como `BossSpawnWaitTimeout`/`BossKillAdvanceDelay`/`BossQuestRetryCooldown`, parâmetros do portal `UnderwaterWait`/`UnderwaterRetries`/`UnderwaterInsideMinX`/`UnderwaterInsideMaxX`, parâmetros do Farm Chest `ChestTravelArriveDistance`/`ChestTravelTimeout`/`ChestOpenTick`/`ChestOpenTimeout`/`ChestWaitInterval`/`ChestRetryCooldown`/`ChestDeepScanInterval`/`ChestEmptyHopDelay`/`ChestHopMaxPages`/`ChestHopMaxAttempts`/`ChestHopInvokeTimeout`/`ChestHopRequestWait`/`ChestHopAttemptDelay`/`ChestHopPageDelay`/`ChestHopRetryDelay`, parâmetros do Bone Farm `BoneCountRefresh`/`BoneSpinInterval`/`BoneSpinCost`, parâmetros do Teleport `TeleportArriveDistance`/`TeleportTravelTimeout`/`TeleportRetryDelay`/`TeleportEntranceWait`/`TeleportEntranceRadius`/`TeleportSubmergedRadius`/`TeleportSubmergedMaxY`/`TeleportSubmergedWait`/`TeleportSubmergedRetry`/`TeleportCursedRadius`/`TeleportCursedBoxPadding`/`TeleportCursedPortalRadius`/`TeleportCursedWait`/`TeleportCursedRetry`, parâmetros das quests como `SecondSeaMinLevel`/`SecondSeaDoorWait`/`SecondSeaRoomWait`/`SecondSeaTravelRetry`, `SaberMinLevel`/`SaberPlateWait`/`SaberPlaceRelicRetry`/`SaberExpertWait`, e parâmetros do PvP `SaberV2BountyRequired`/`SaberV2LevelWindow`/`SaberV2TargetTimeout`/`SaberV2BlockedRetry`/`SaberV2KillWait`/`SaberV2KillRotateCooldown`/`SaberV2MaxKillsPerTarget`/`SaberV2ChatScanInterval`/`SaberV2ChatScanWindow`/`SaberV2WaterClearance`).
+- `Flags` — nome de cada flag persistida em `ScriptFlags.json` (inclui `SelectedBoss`, `AutoFarmChest`, `StopBySpecialItems`, `ServerHop`, `ChestsBeforeHop`, `AutoFarmBoss`, `AutoQuestBoss`, `FarmAllBoss`, `AutoFarmBone`, `AutoQuestBone`, `AutoSpinBone`, `SelectedIsland`, `Teleport`, `AutoSecondSea`, `AutoSaber`, `AutoSaberV2`, `SelectedFruitSniper`, `FruitSniper`, `AutoCollectFruits`, `AutoBuyFruits`, `AutoFruitsHop`, `AutoRandomFruit`, `AutoStoreFruit`, `AutoUpgradeBloxFruit`, `AutoUpgradeSword`, `AutoUpgradeDefense`, `AutoUpgradeEnergy` e `Noclip`).
+- `Internal` — constantes de ajuste (alvos máximos genéricos `MaxTargets = 12`, `AutoFarmMaxTargets = 0` do Auto Farm Level (0 = coleta todos os NPCs vivos agrupados dentro de `AttackDistance`; valor positivo limita a coleta com rotação LRU), `AutoFarmGroupRadius = 90` (distância máxima para agrupar NPCs, limitada por `AttackDistance`), `FastAttackMaxTargets = 10` (máximo de alvos por pacote M1, primário + extras, igual ao `Fast Targets = 10` do OPEM/Bacon Hub; `AttackTargetsPerCycle = 0` usa esse padrão e um valor positivo sobrescreve o limite com rotação LRU), `AttackCooldownArgument = 0.43` (primeiro argumento de `RegisterAttack`), `BringSpacing = 2.5`/`BringOwnershipCheck = true`/`SimulationRadiusRefresh = 0.05` do Bring estilo OPEM, intervalos, distâncias, timeout de NPC, tentativas de `StartQuest`, combo de fruta, `TweenWaterClearance` (piso global contra água, padrão 15), tempos do boss como `BossSpawnWaitTimeout`/`BossKillAdvanceDelay`/`BossQuestRetryCooldown`, parâmetros do portal `UnderwaterWait`/`UnderwaterRetries`/`UnderwaterInsideMinX`/`UnderwaterInsideMaxX`, parâmetros do Farm Chest `ChestTravelArriveDistance`/`ChestTravelTimeout`/`ChestOpenTick`/`ChestOpenTimeout`/`ChestWaitInterval`/`ChestRetryCooldown`/`ChestDeepScanInterval`/`ChestEmptyHopDelay`/`ChestHopMaxPages`/`ChestHopMaxAttempts`/`ChestHopInvokeTimeout`/`ChestHopRequestWait`/`ChestHopAttemptDelay`/`ChestHopPageDelay`/`ChestHopRetryDelay`, parâmetros do Bone Farm `BoneCountRefresh`/`BoneSpinInterval`/`BoneSpinCost`, parâmetros do Teleport `TeleportArriveDistance`/`TeleportTravelTimeout`/`TeleportRetryDelay`/`TeleportEntranceWait`/`TeleportEntranceRadius`/`TeleportSubmergedRadius`/`TeleportSubmergedMaxY`/`TeleportSubmergedWait`/`TeleportSubmergedRetry`/`TeleportCursedRadius`/`TeleportCursedBoxPadding`/`TeleportCursedPortalRadius`/`TeleportCursedWait`/`TeleportCursedRetry`, parâmetros das quests como `SecondSeaMinLevel`/`SecondSeaDoorWait`/`SecondSeaRoomWait`/`SecondSeaTravelRetry`, `SaberMinLevel`/`SaberPlateWait`/`SaberPlaceRelicRetry`/`SaberExpertWait`, parâmetros do PvP `SaberV2BountyRequired`/`SaberV2LevelWindow`/`SaberV2TargetTimeout`/`SaberV2BlockedRetry`/`SaberV2KillWait`/`SaberV2KillRotateCooldown`/`SaberV2MaxKillsPerTarget`/`SaberV2ChatScanInterval`/`SaberV2ChatScanWindow`/`SaberV2WaterClearance`, e parâmetros de progressão/Fruit Stats como `ProgressionTick`/`FruitStatsLoopInterval`, `FruitSniperPoll`/`FruitSniperBuyCooldown`, `FruitAutoBuyPoll`/`FruitAutoBuyCooldown`/`FruitBuyFailureBackoff`/`FruitStockCacheTime`, `FruitCollectScanInterval`/`FruitCollectArriveDistance`/`FruitCollectTravelTimeout`/`FruitCollectTouchWait`/`FruitCollectRetryCooldown`/`FruitCollectMaxAttempts`/`FruitCollectIgnoreTime`, `FruitHopCheckInterval`/`FruitHopSuccessCooldown`, `FruitRandomCheckInterval`/`FruitRandomFailureBackoff`, `FruitStoreRetryCooldown`, `StatAllocationBatch`/`StatAllocationInterval`/`StatLevelCap`).
 
 Para mudar padrões ou limites, edite apenas `src/games/blox-fruits/config.lua`; o loader do jogo, `core.lua`, `ui.lua` e os módulos leem tudo de lá. Depois rode o build para atualizar `dist/zayro.lua`.
 
@@ -534,6 +598,9 @@ hub.Version         -- "1.0.0"
 hub.Settings        -- tabela de configurações em uso
 hub.State           -- { Status = "..." }
 hub.Modules         -- módulos de função carregados
+hub.Priority        -- gerenciador central de prioridade (também em hub.Modules.Priority)
+hub.Ctx.Priority    -- mesma instância
+hub.Ctx.AutoProgression -- coordenador Auto Farm Level <-> Auto Second Sea
 
 local farm = hub.Modules.AutoFarmLevel
 farm:Start()
@@ -543,6 +610,43 @@ farm:Toggle()
 farm:IsRunning()
 farm:GetStatus()
 farm:GetState()
+farm:Pause("motivo")          -- pausa sem desligar toggle (usado por prioridade/progressão)
+farm:Resume("motivo")         -- remove o motivo de pausa e retoma
+farm:IsPaused()
+farm:GetPauseReasons()        -- tabela de motivos ativos
+
+local priority = hub.Priority
+priority:Acquire("FruitStats", "motivo") -- retorna true ou false, motivo
+priority:Release("FruitStats")
+priority:CanContinue("FruitStats")
+priority:IsHighPriorityActive()
+priority:GetActiveOwner()
+priority:GetActiveReason()
+priority:IsBlockedByOtherAutomation()
+priority:NotifyAutomationStarting("AutoFarmBoss")
+priority:Reset()
+
+local progression = hub.Ctx.AutoProgression
+progression:Start()
+progression:Stop()
+progression:Reconcile("manual")
+progression:NotifyToggle("AutoFarmLevel", true)
+progression:IsHandoffActive()
+progression:IsTransitionComplete()
+progression:GetState()
+
+local fruitStats = hub.Modules.FruitStats
+fruitStats:Start()
+fruitStats:Stop()
+fruitStats:SetFeature("FruitSniper", true) -- FruitSniper, AutoCollectFruits, AutoBuyFruits, AutoFruitsHop, AutoRandomFruit, AutoStoreFruit, AutoUpgradeBloxFruit, AutoUpgradeSword, AutoUpgradeDefense, AutoUpgradeEnergy
+fruitStats:SetEnabled("FruitSniper", true / false)
+fruitStats:SetEnabled(true / false)
+fruitStats:Sync()
+fruitStats:IsRunning()
+fruitStats:GetStatus()
+fruitStats:GetPriorityReason()
+fruitStats:GetState()         -- contadores e cooldowns (purchases, collected, stored, stats, rolls, hopCount, lastHopJobId etc.)
+fruitStats:Destroy()
 
 local chestFarm = hub.Modules.AutoFarmChest
 chestFarm:Start()
@@ -552,6 +656,7 @@ chestFarm:Toggle()
 chestFarm:IsRunning()
 chestFarm:GetStatus()
 chestFarm:GetState()              -- status, collected, totalCollected, hopCount, lastChest, lastHopJobId, lastError
+chestFarm:HopServer(options)      -- reutilizado pelo Auto Fruits Hop (prefix, isRunnable, wait, setStatus, onAttempt)
 
 local boss = hub.Modules.AutoFarmBoss
 boss:Start()                    -- boss selecionado (Settings.SelectedBoss)
@@ -566,8 +671,10 @@ boss:GetStatus()
 boss:GetState()
 
 local secondSea = hub.Modules.AutoSecondSea
-secondSea:Start()
+secondSea:Start()               -- opcional: { preserveToggleOnComplete = true, coordinated = true }
 secondSea:Stop()
+secondSea:StopPreserveToggle()  -- para o worker mantendo o toggle ligado
+secondSea:SetPreserveToggleOnComplete(true / false)
 secondSea:SetEnabled(true / false)
 secondSea:Toggle()
 secondSea:IsRunning()
@@ -628,14 +735,14 @@ hub.Core.Noclip:IsEnabled()
 hub:Unload()        -- para os módulos, solta mobs, restaura personagem/Noclip, fecha a UI e limpa getgenv().ZayroHub
 ```
 
-Alterações de configuração feitas pelo código devem usar `hub.Ctx.SetSetting("BringMob", false)` (ou `"ServerHop"`, `"ChestsBeforeHop"`, etc.) para manter toggles/sliders sincronizados com a UI e com as flags persistidas. A Wand UI não expõe `SetValue` para dropdowns; alterações programáticas de `WeaponType`, `SelectedBoss` ou `SelectedIsland` atualizam `Settings` e a lógica dos módulos, mas o texto exibido no dropdown só muda ao recarregar a UI.
+Alterações de configuração feitas pelo código devem usar `hub.Ctx.SetSetting("BringMob", false)` (ou `"ServerHop"`, `"ChestsBeforeHop"`, `"AutoFarmLevel"`, `"AutoSecondSea"`, `"FruitSniper"`, etc.) para manter toggles/sliders sincronizados com a UI e com as flags persistidas. Nos toggles coordenados, `SetSetting`/`NotifyToggle` preservam o estado dos toggles e apenas controlam a execução. A Wand UI não expõe `SetValue` para dropdowns; alterações programáticas de `WeaponType`, `SelectedBoss`, `SelectedIsland` ou `SelectedFruitSniper` atualizam `Settings` e a lógica dos módulos, mas o texto exibido no dropdown só muda ao recarregar a UI.
 
 ---
 
 ## Como adicionar um novo módulo
 
 1. Crie `src/games/blox-fruits/modules/functions/meu_modulo.lua` retornando `function(ctx) ... return M end`.
-2. Registre no `src/games/blox-fruits/loader.lua` (antes da UI, como `AutoFarmLevel`, `AutoFarmChest`, `AutoFarmBoss`, `AutoFarmBone`, `Teleport`, `AutoSecondSea`, `AutoSaber` e `AutoSaberV2`), inclusive no `Unload` se o módulo tiver worker.
+2. Registre no `src/games/blox-fruits/loader.lua` (antes da UI, como `AutoFarmLevel`, `AutoFarmChest`, `AutoFarmBoss`, `AutoFarmBone`, `Teleport`, `AutoSecondSea`, `AutoSaber`, `AutoSaberV2`, `Priority`, `AutoProgression` e `FruitStats`), inclusive no `Unload` se o módulo tiver worker.
 3. Adicione os controles em `src/games/blox-fruits/ui.lua` e, se precisar persistir, a flag em `src/games/blox-fruits/config.lua` (e no pré-carregamento de flags salvas da UI). Se o módulo for uma automação exclusiva, inclua-o em `stopOtherAutomations` e nos callbacks dos outros toggles; se for auxiliar/independente (como o **auto Spin bone**), mantenha-o fora da exclusividade.
 4. Use `ctx.Core` (Tween, Bring, Equip, Combat, leitura de quest, bosses, portal Underwater, `FireTouch`, `FindToolByName`/`EquipToolByName`, Noclip etc.), `ctx.Settings`, `ctx.Notify`, `ctx.SetStatus` e `ctx.SetSetting`.
 5. Rode `cd tools && node build.js`, teste o bundle e publique somente os três arquivos públicos (`loader.lua`, `dist/zayro.lua` e `README.md`).
@@ -655,7 +762,9 @@ Alterações de configuração feitas pelo código devem usar `hub.Ctx.SetSettin
 - O **Auto Saber** só roda na Sea 1 com Level 200+ e depende das partes do mapa (`Map.Jungle.QuestPlates.Door`, `Plate1..Plate5.Button`, `Map.Jungle.Torch`, `Map.Desert.Burn.Part`, `Map.Jungle.Final.Part`), do remote `ProQuestProgress` e de toque seguro (`firetouchinterest`/`Touched`). O fallback físico de `Map.Desert.Cup` e o toque nas placas/portas ajudam em versões diferentes do jogo, mas atualizações que mudem o mapa ou os remotes ainda podem exigir ajustes em `auto_saber.lua`.
 - O piso global do Tween atua enquanto o Tween está ativo; desligar manualmente o toggle sobre o mar deixa a gravidade normal agir. O **Auto Saber V2** complementa isso mantendo hover seguro nas esperas e devolvendo o personagem ao ponto inicial seguro ao concluir.
 - O **Auto Saber V2** depende de já possuir a Saber V1, de `1.000.000` de Bounty/Honor e de uma kill PvP válida em jogador de nível compatível — ele não farma Bounty/Honor nem obtém a Saber V1 automaticamente. A detecção do upgrade usa a mensagem do sistema no chat (`TextChatService`/labels de `PlayerGui`); se o jogo não exibir essa mensagem ou a kill não contar (jogador na safe zone, limite de 3 kills, kill suspeita ou Saber V2 já desbloqueada), o módulo continua aguardando/procurando outro alvo em vez de concluir. O `AttackModel` do combate compartilhado é usado para enviar hits em personagens de jogadores fora de `Workspace.Enemies`.
-- Não usa skills de fruta, raids, nem lojas; o combate é M1 (arma ou fruta).
+- O **Auto Progression** só transfere a execução para o **Auto Second Sea** quando os dois toggles estão ligados, o jogador está na Sea 1 com level 700+ e não há automação exclusiva/lease de **Fruit / Stats** ativo. Se o servidor mudar os remotes da missão (`DressrosaQuestProgress`/`TravelDressrosa`) ou o mapa (`Map.Ice.Door`), o handoff permanece tentando como o módulo standalone; desligar um dos toggles cancela a coordenação sem apagar o outro toggle.
+- A tab **Fruit / Stats** depende dos contratos atuais do jogo: `CommF_` (`GetFruits(false)`, `PurchaseRawFruit(nome, false)`, `StoreFruit`, `Cousin`, `AddPoint`), `ReplicatedStorage.Controllers.GachaClient` (`CheckGachaAsync`/`PurchaseGachaAsync`) quando presente, frutas físicas com `EatRemote`/`OriginalName`, `Data.Points`/`Data.Stats` e o mesmo server hop do Farm Chest. Se o jogo mudar nomes, formato de retorno, preços ou remotes, as compras/armazenamento/gacha/stats podem falhar ou aguardar; o script mostra o erro no status, aplica backoff e nunca desliga os toggles sozinho. O **Auto Store Fruit** depende de o servidor aceitar `StoreFruit` e de espaço no storage; o **Auto Random Fruit** não garante a fruta sorteada; o **Auto Fruits Hop** só troca para outro servidor do mesmo PlaceId.
+- Não usa skills de fruta, raids, nem lojas além das ações explícitas da tab **Fruit / Stats**; o combate é M1 (arma ou fruta).
 - O Bring Mob depende do executor expor `sethiddenproperty`/`setscriptable` (ou `SimulationRadius`/`MaxSimulationRadius` graváveis). Sem isso ele se desliga sozinho e avisa.
 - Bosses `summonOnly` sem coordenadas fixas (`Megalo Guard`, `Cursed Skeleton Boss`, `Heaven's Guardian`, `Hell's Messenger`) dependem do spawn aparecer em `Workspace.Enemies` para serem encontrados; eles são selecionáveis no modo individual, mas ficam fora do Farm all Boss.
 - O Noclip só altera `CanCollide`; não é fly nem anti-fall. Os valores originais são restaurados ao desligar ou descarregar.
