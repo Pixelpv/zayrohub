@@ -1,7 +1,7 @@
 # Zayro Hub — Blox Fruits
 
 Hub modular para **Blox Fruits** com interface feita na **Wand UI (Redz Library V5 Remake)**.
-Inclui **Auto Farm Level** (com **Auto Quest**, **Bring Mob**, **Tween** seguro contra água, **Auto Equip** e **Auto Haki**), **Farm Chest** na tab **Main** (coleta automática de baús com **Tween** seguro, parada por itens especiais e server hop com slider), **Auto Farm Boss** (boss individual ou rotação por Sea), **Bone Farm** na tab **Main** (com **Auto Quest** de bones e **auto Spin bone**), a tab **Discord** com o convite do servidor oficial, a tab **Quest** com **Auto Second Sea**, **Auto Saber**, **Auto Saber V2** e **Auto Quest Bartilo**, a tab **Race** com **Auto Race V2** e **Auto Race V3** (com gerenciador central V2 → V3 e missões específicas de Human, Rabbit, Shark, Angel, Ghoul e Cyborg), a tab **Teleport** (viagem entre Seas, teleporte para ilhas, entrada automática na **Submerged Island** da Sea 3 via `RF/SubmarineWorkerSpeak` e entrada/saída automática do **Cursed Ship** na Sea 2), a tab **Fruit / Stats** (Fruit Sniper, Auto Collect Fruits, Auto Buy Fruits, Auto Fruits Hop, Auto Random Fruit, Auto Store Fruit e upgrades automáticos de stats), a tab **Raid** (Select Raid dinâmico, Auto Raid, Auto Awaken, Auto Buy Chip, Allow Fruit Trade, Buy Raid Chip, Refresh Raid List, Low Health Retreat, Retreat Health %, Retreat Height e status dedicado) e **Noclip**. O **Auto Progression** coordena **Auto Farm Level** e **Auto Second Sea** com toggles independentes, o **Auto Race Manager** coordena o **Auto Race V2** e o **Auto Race V3** (pré-requisito obrigatório, handoff automático e sem execução simultânea), e um gerenciador central de prioridade pausa o **Auto Farm Level** sem desligar toggles enquanto ações de **Fruit / Stats** executam, além de bloquear essas ações quando uma automação exclusiva (incluindo o **Auto Raid**) está ativa. A prioridade dinâmica entre automações é **Auto Raid > Farm Chest + Server Hop > Auto Quest Bartilo > Auto Farm Level / Auto Farm Boss / Auto Farm Bone / coleta de frutas**; quando o **Auto Quest Bartilo** está ligado durante uma **Raid** ou com **Farm Chest + Server Hop** ativos, ele fica pendente com o toggle e o worker preservados e retoma automaticamente quando o bloqueador termina. O **Auto Buy Chip** é um auxiliar passivo da tab **Raid** e não inicia raids; quando **Allow Fruit Trade** está ligado, ele tenta primeiro a fruta armazenada mais barata elegível via `LoadFruit` e usa Beli/Fragments como fallback, enquanto uma fruta física já em mãos tem prioridade. O **Auto Raid** acompanha cada ilha pelo nome exato e coordenadas, foge para cima e para longe quando a vida fica baixa (**Low Health Retreat**) e luta com ataque single-target (`Core.Combat.Attack`), sem alterar outros toggles. O **Auto Farm Level** atualiza a lista de NPCs continuamente e coleta todos os NPCs vivos agrupados dentro de `AttackDistance` (`Internal.AutoFarmMaxTargets = 0` = sem corte na coleta), sem ficar preso a um único alvo nem esperar o respawn de um NPC enquanto outros da onda ainda estão vivos. O envio M1 segue o sistema do **Bacon Hub (OPEM)**: no máximo **10 alvos por pacote** (`Internal.FastAttackMaxTargets = 10`, primário + até 9 extras), com rotação por menos atacado recentemente para cobrir todos os alvos coletados; `RegisterAttack` usa `0.43` + combo do moveset, hits via `Global.SendHitsToServer` quando disponível, partes `Head` e Bring Mob com checagem de ownership e espaçamento de 2,5 studs. `Internal.AttackTargetsPerCycle` com valor positivo sobrescreve o limite por pacote. A estrutura foi pensada para receber novos módulos e novos jogos.
+Inclui **Auto Farm Level** (com **Auto Quest**, **Bring Mob**, **Tween** seguro contra água, **Auto Equip** e **Auto Haki**), **Farm Chest** na tab **Main** (coleta automática de baús com **Tween** seguro, parada por itens especiais e server hop com slider), **Auto Farm Boss** (boss individual ou rotação por Sea), **Bone Farm** na tab **Main** (com **Auto Quest** de bones e **auto Spin bone**), a tab **Discord** com o convite do servidor oficial, a tab **Quest** com **Auto Second Sea**, **Auto Saber**, **Auto Saber V2** e **Auto Quest Bartilo**, a tab **Race** com **Auto Race V2** e **Auto Race V3** (com gerenciador central V2 → V3 e missões específicas de Human, Rabbit, Shark, Angel, Ghoul e Cyborg), a tab **Teleport** (viagem entre Seas, teleporte para ilhas, entrada automática na **Submerged Island** da Sea 3 via `RF/SubmarineWorkerSpeak` e entrada/saída automática do **Cursed Ship** na Sea 2), a tab **Fruit / Stats** (Fruit Sniper, Auto Collect Fruits, Auto Buy Fruits, Auto Fruits Hop, Auto Random Fruit, Auto Store Fruit e upgrades automáticos de stats), a tab **Raid** (Select Raid dinâmico, Auto Raid, Auto Awaken, Auto Buy Chip, Allow Fruit Trade, Buy Raid Chip, Refresh Raid List, Low Health Retreat, Retreat Health %, Retreat Height e status dedicado), a tab **Sea Events** (seções **Sea Events** e **Sea Config** com Auto Sea Beast, Auto Terrorshark, Auto Ship Raid, Auto Haunted Ship Raid, Auto Shark, Auto Piranha, Auto Rumbling Water, Select Boat, Select Sea Zone, Select Weapons multi-seleção, Attack Mode, Skill Z/X/C/V, Auto Buy Boat, Boat Protection, Dodge Sea Beast e labels de status por evento) e **Noclip**. O **Auto Progression** coordena **Auto Farm Level** e **Auto Second Sea** com toggles independentes, o **Auto Race Manager** coordena o **Auto Race V2** e o **Auto Race V3** (pré-requisito obrigatório, handoff automático e sem execução simultânea), e um gerenciador central de prioridade pausa o **Auto Farm Level** sem desligar toggles enquanto ações de **Fruit / Stats** executam, além de bloquear essas ações quando uma automação exclusiva (incluindo o **Auto Raid**) está ativa. A prioridade dinâmica entre automações é **Auto Raid > Farm Chest + Server Hop > Auto Quest Bartilo > Auto Farm Level / Auto Farm Boss / Auto Farm Bone / coleta de frutas**; quando o **Auto Quest Bartilo** está ligado durante uma **Raid** ou com **Farm Chest + Server Hop** ativos, ele fica pendente com o toggle e o worker preservados e retoma automaticamente quando o bloqueador termina. O **Auto Sea Events** é um controlador de combate exclusivo com toggle mestre: desligar o mestre pausa os subsistemas sem apagar os toggles de evento nem a **Sea Config**, e o worker cede automaticamente a **Auto Raid**, **Auto Farm Chest** e **Auto Quest Bartilo** (prioridade maior) sem bloquear esses módulos. O **Auto Buy Chip** é um auxiliar passivo da tab **Raid** e não inicia raids; quando **Allow Fruit Trade** está ligado, ele tenta primeiro a fruta armazenada mais barata elegível via `LoadFruit` e usa Beli/Fragments como fallback, enquanto uma fruta física já em mãos tem prioridade. O **Auto Raid** acompanha cada ilha pelo nome exato e coordenadas, foge para cima e para longe quando a vida fica baixa (**Low Health Retreat**) e luta com ataque single-target (`Core.Combat.Attack`), sem alterar outros toggles. O **Auto Farm Level** atualiza a lista de NPCs continuamente e coleta todos os NPCs vivos agrupados dentro de `AttackDistance` (`Internal.AutoFarmMaxTargets = 0` = sem corte na coleta), sem ficar preso a um único alvo nem esperar o respawn de um NPC enquanto outros da onda ainda estão vivos. O envio M1 segue o sistema do **Bacon Hub (OPEM)**: no máximo **10 alvos por pacote** (`Internal.FastAttackMaxTargets = 10`, primário + até 9 extras), com rotação por menos atacado recentemente para cobrir todos os alvos coletados; `RegisterAttack` usa `0.43` + combo do moveset, hits via `Global.SendHitsToServer` quando disponível, partes `Head` e Bring Mob com checagem de ownership e espaçamento de 2,5 studs. `Internal.AttackTargetsPerCycle` com valor positivo sobrescreve o limite por pacote. A estrutura foi pensada para receber novos módulos e novos jogos.
 
 Repositório público (distribuição): `https://github.com/Pixelpv/zayrohub` (branch `main`)
 Repositório privado (desenvolvimento): `https://github.com/Pixelpv/zayro` (branch `main`)
@@ -70,6 +70,7 @@ zayro/                              # privado (desenvolvimento)
 │               │   ├── auto_race_v2.lua        # Race: Auto Race V2 (Alchemist e as 3 flores)
 │               │   ├── auto_race_v3.lua        # Race: Auto Race V3/Arowe (Human, Rabbit, Shark, Angel, Ghoul, Cyborg)
 │               │   ├── auto_race_manager.lua   # coordenador central Auto Race V2 -> Auto Race V3
+│               │   ├── auto_sea_events.lua     # Sea Events: eventos marítimos, barcos, zonas, armas/skills e esquiva
 │               │   ├── auto_saber.lua          # Quest: Auto Saber (puzzle completo da Saber)
 │               │   ├── auto_saber_v2.lua       # Quest: Auto Saber V2 (upgrade PvP da Saber)
 │               │   ├── priority.lua            # prioridade central: lease Fruit/Stats + Raid > Chest+Hop > Bartilo > demais
@@ -111,7 +112,7 @@ Isso gera `dist/zayro.lua` na raiz do clone privado. Para gerar também uma vers
 ## Interface (Wand UI)
 
 Janela **Zayro Hub** / subtítulo **Blox Fruits** / pasta de flags `ZayroHub`.
-A ordem das tabs é **Main → Discord → Quest → Race → Teleport → Fruit / Stats → Raid → Settings**.
+A ordem das tabs é **Main → Discord → Quest → Race → Teleport → Fruit / Stats → Raid → Sea Events → Settings**.
 
 ### Tab Main
 
@@ -312,7 +313,7 @@ Os toggles de **Fruit / Stats** têm prioridade sobre o **Auto Farm Level**: qua
 
 ### Tab Raid
 
-Fica entre **Fruit / Stats** e **Settings**, usa o ícone `Swords` e é dividida nas seções **Raid**, **Chip**, **Combat** e **Status** (**Combat** fica entre **Chip** e **Status**).
+Fica entre **Fruit / Stats** e **Sea Events**, usa o ícone `Swords` e é dividida nas seções **Raid**, **Chip**, **Combat** e **Status** (**Combat** fica entre **Chip** e **Status**).
 
 **Seção Raid**
 
@@ -348,6 +349,42 @@ Fica entre **Fruit / Stats** e **Settings**, usa o ícone `Swords` e é dividida
 - **Conclusão, Auto Awaken e retorno:** a conclusão exige períodos de graça e, quando o timer foi visto, ausência de ilha ativa; depois o worker aguarda a estabilização e verifica o retorno à sea normal. Se **Auto Awaken** estiver ligado e o jogador estiver na sala de awakening, ele consulta `Awakener Check` (`Key`/`Cost`), chama `Awakener Awaken` esperando resultado `1` enquanto houver Fragments e limita o laço a `RaidAwakenMaxMoves` (12) movimentos; Fragments insuficientes param antes de `Awakener Awaken` e mostram `Raid: <raid> completed (N). Auto Awaken: not enough fragments (need X, have Y).`. Se ficar preso longe da sea normal após a conclusão, tenta `Awakener Teleport` para sair; só repete o ciclo depois de confirmar o retorno. Conclusões mostram `Raid: <raid> completed (N).` ou `Raid: <raid> completed (N) - K awakening move(s) unlocked.`.
 - **Prioridade, pausa e limpeza:** o **Auto Raid** está em `EXCLUSIVE_MODULES` no gerenciador central e tem prioridade máxima. Ligá-lo pela UI interrompe e sincroniza as outras automações exclusivas, **exceto o Auto Quest Bartilo**, que fica pendente com toggle/worker preservados e retoma quando a raid termina. Iniciar outra automação listada (Farm Level, Chest, Boss, Bone) preserva o Bartilo; iniciar uma não preservada (Second Sea, Teleport, Saber, Saber V2) desliga o Bartilo. Enquanto está ativo, o Raid bloqueia o lease de **Fruit / Stats** e impede o Bartilo e os workers inferiores de executar. Desligar o toggle, parar o módulo ou descarregar o script encerra o worker, solta Bring/Tween e restaura o personagem sem alterar toggles alheios. O **Auto Buy Chip**, quando sozinho, é passivo e não interfere na prioridade.
 
+### Tab Sea Events
+
+Fica entre **Raid** e **Settings**, usa o ícone `Waves` e é dividida em **Sea Events** e **Sea Config**. Cada evento possui um toggle e um parágrafo de status próprio.
+
+**Seção Sea Events**
+
+| Controle | Flag | Padrão | O que faz |
+| --- | --- | --- | --- |
+| Auto Sea Events (toggle) | `AutoSeaEvents` | `false` | Toggle mestre do sistema marítimo. Ligado, inicia o worker e interrompe automações concorrentes; desligado, para o worker e limpa apenas o mestre, preservando os toggles dos eventos e a **Sea Config**. Com o mestre desligado, os subsistemas ficam em `Aguardando Auto Sea Events`. |
+| Auto Sea Beast (toggle) | `AutoSeaBeast` | `false` | Procura, navega até e combate Sea Beasts naturais na zona selecionada (Sea Beasts invocados são ignorados). |
+| Auto Terrorshark (toggle) | `AutoTerrorshark` | `false` | Procura, navega até e combate Terrorsharks. |
+| Auto Ship Raid (toggle) | `AutoShipRaid` | `false` | Ataca navios/tripulação do Ship Raid (`Pirate Brigade`, `Pirate Grand Brigade`, `Fish Crew Member`). |
+| Auto Haunted Ship Raid (toggle) | `AutoHauntedShipRaid` | `false` | Ataca navios e tripulantes do Haunted Ship Raid (`FishBoat`, `Haunted Crew Member`, `Ghost Ship`). |
+| Auto Shark (toggle) | `AutoShark` | `false` | Procura, navega até e combate tubarões. |
+| Auto Piranha (toggle) | `AutoPiranha` | `false` | Procura, navega até e combate piranhas. |
+| Auto Rumbling Water (toggle) | `AutoRumblingWater` | `false` | Ataca o grupo de três Sea Beasts do evento Rumbling Waters; aguarda até existirem três Sea Beasts naturais na zona. |
+
+Os status aparecem em parágrafos com o mesmo nome do controle (mais o parágrafo **Auto Sea Events**), por exemplo `Inativo`, `Desligado`, `Aguardando Auto Sea Events`, `Procurando...`, `Navegando até ...`, `Atacando ...`, `Esquivando ...`, `Sem arma disponível`, `Sem barco selecionado: <barco>`, `Aguardando 3 Sea Beasts` e `Aguardando prioridade: <módulo>`.
+
+**Seção Sea Config**
+
+| Controle | Flag | Padrão | O que faz |
+| --- | --- | --- | --- |
+| Select Boat (dropdown) | `SelectedBoat` | `Guardian` | Barco usado para encontrar, comprar, embarcar e navegar. Opções: `Dinghy`, `Sloop`, `Brigade`, `Grand Brigade`, `PirateSloop`, `MarineSloop`, `PirateBrigade`, `MarineBrigade`, `PirateGrandBrigade`, `MarineGrandBrigade`, `Miracle`, `The Sentinel`, `Guardian`, `Lantern`, `Sleigh`, `Beast Hunter`. Aliases genéricos (`Sloop`, `Brigade`, `Grand Brigade`) resolvem para a variante Pirate/Marine conforme o time; barcos de outros jogadores ou de outro tipo nunca são usados. |
+| Select Sea Zone (dropdown) | `SelectedSeaZone` | `Zone 5` | Restringe a busca de eventos e a navegação à zona escolhida (`Zone 1`…`Zone 6` ou `Infinite`) na Sea atual. As coordenadas da Sea 3 seguem as danger zones conhecidas; Sea 2 usa waypoints oceânicos próprios e Sea 1/desconhecida usa um fallback neutro. |
+| Select Weapons (dropdown multi-seleção) | `SelectedWeapons` | `Melee, Blox Fruit, Sword, Gun` | Categorias de arma permitidas em simultâneo, na ordem canônica **Melee, Blox Fruit, Sword, Gun**. O worker só equipa e ataca com categorias marcadas e verifica a disponibilidade da arma antes de cada ataque. |
+| Attack Mode (dropdown) | `AttackMode` | `M1 + Skills` | `M1 Only` usa somente ataque básico; `Skills Only` usa somente skills habilitadas; `M1 + Skills` permite ambos. O modo é reconferido antes de cada ação de ataque. |
+| Skill Z / Skill X / Skill C / Skill V (toggles) | `SkillZ` / `SkillX` / `SkillC` / `SkillV` | `true` / `true` / `true` / `false` | Habilita cada tecla de skill individualmente. A skill só é enviada se o modo permitir skills, a categoria da arma estiver selecionada, a arma possuir a habilidade e o toggle correspondente estiver ligado. |
+| Auto Buy Boat (toggle) | `AutoBuyBoat` | `false` | Quando o barco selecionado não está disponível, compra exatamente o barco selecionado via `CommF_:InvokeServer("BuyBoat", chave)` respeitando o time e um cooldown local. |
+| Boat Protection (toggle) | `BoatProtection` | `false` | Monitora a vida do barco selecionado e, durante eventos marítimos ou quando a vida cai ao limite configurado, ergue o barco para uma altura segura com helpers `BoatProtectBP`/`BoatProtectBV` no assento; os helpers são destruídos ao sair do combate/parar. |
+| Dodge Sea Beast (toggle) | `DodgeSeaBeast` | `true` | Ativa o comportamento de esquiva contra ataques de Sea Beast, Rumbling Waters e Terrorshark: pausa os ataques, sai do assento e move o personagem para cima e para longe enquanto houver ameaça/animação de ataque. |
+
+O worker do **Auto Sea Events** é single-worker/single-target, compartilha a prioridade central (`EXCLUSIVE_MODULES`) e verifica bloqueadores antes de cada ciclo: cede a **Auto Raid**, **Auto Farm Chest** e **Auto Quest Bartilo** (que continuam podendo rodar), aguarda leases de **Fruit / Stats** e pausa o **Auto Farm Level** via **Auto Progression**. Iniciar outra automação exclusiva pela UI para o **Auto Sea Events** desligando apenas o toggle mestre (os subsistemas e a **Sea Config** são preservados), e iniciar **Auto Elite Hunter** ou **Auto Yama** também interrompe o **Auto Sea Events**. Pelo contrato do módulo, `SetFeature` aceita as chaves de evento/configuração, `GetEventStatuses` retorna os labels por evento e `Stop`/`Destroy` limpam barco, assento, tweens, helpers de proteção e status.
+
+**Observação de validação:** como a especificação recebida termina em “Dodge Sea Beast Ativa o comportamento de esquiva”, foram implementados apenas os controles listados explicitamente acima. A detecção em servidor ao vivo de Sea Beasts naturais versus invocados, distinções de modelos de Ship Raid/Haunted Ship Raid/Rumbling Waters, acesso a barcos em mar aberto e o comportamento de `VirtualInputManager`/`BuyBoat`/tween de barco dependem do runtime do jogo e devem ser confirmados em jogo.
+
 ### Tab Settings
 
 **Seção Farm Config**
@@ -370,7 +407,7 @@ Fica entre **Fruit / Stats** e **Settings**, usa o ícone `Swords` e é dividida
 | --- | --- | --- | --- |
 | Noclip (toggle) | `Noclip` | `false` | Desliga `CanCollide` das partes do personagem e restaura os valores originais ao desligar/descarregar. |
 
-Todas as flags são salvas automaticamente pela Wand em `ZayroHub/ScriptFlags.json` e restauradas na próxima execução (o `loader.lua` raiz limpa a instância antiga antes de criar a nova). Antes de criar os toggles, a UI pré-carrega as flags salvas em `Settings`, para um módulo iniciado por flag (por exemplo `AutoFarmChest=0`, `AutoFarmBoss=0`, `AutoFarmBone=0`, `Teleport=0` ou `AutoSaber=0`) já começar com o boss, a quest, a ilha, os sliders e o estado correto. `SelectedIsland` é resolvido para a Sea atual antes de criar o toggle **Teleport** e `SelectedRaid` é canonicalizado contra a lista de raids antes de criar os controles da tab **Raid**. As flags de toggle `AutoFarmLevel`, `AutoFarmChest`, `StopBySpecialItems`, `ServerHop`, `AutoFarmBoss`, `FarmAllBoss`, `AutoFarmBone`, `AutoSpinBone`, `Teleport`, `AutoSecondSea`, `AutoSaber`, `AutoSaberV2`, `AutoQuestBartilo`, `AutoRaceV2`, `AutoRaceV3`, `AutoRaid`, `AutoBuyChip`, `AutoAwaken`, `AllowFruitTrade`, `LowHealthRetreat`, `AutoQuest`, `AutoQuestBoss`, `AutoQuestBone`, `FruitSniper`, `AutoCollectFruits`, `AutoBuyFruits`, `AutoFruitsHop`, `AutoRandomFruit`, `AutoStoreFruit`, `AutoUpgradeBloxFruit`, `AutoUpgradeSword`, `AutoUpgradeDefense` e `AutoUpgradeEnergy` seguem a mesma regra (`0` = ligado, `1` = desligado). Os dropdowns `SelectedFruitSniper` e `SelectedRaid` salvam o nome selecionado; valores inválidos caem na primeira opção válida. Os sliders salvam valores numéricos dentro dos limites de `Config.Limits`: `ChestsBeforeHop` (1–100), `RetreatHealthPercent` (10–80) e `RetreatHeight` (80–600), entre outros sliders de combate e movimento.
+Todas as flags são salvas automaticamente pela Wand em `ZayroHub/ScriptFlags.json` e restauradas na próxima execução (o `loader.lua` raiz limpa a instância antiga antes de criar a nova). Antes de criar os toggles, a UI pré-carrega as flags salvas em `Settings`, para um módulo iniciado por flag (por exemplo `AutoFarmChest=0`, `AutoFarmBoss=0`, `AutoFarmBone=0`, `Teleport=0` ou `AutoSaber=0`) já começar com o boss, a quest, a ilha, os sliders e o estado correto. `SelectedIsland` é resolvido para a Sea atual antes de criar o toggle **Teleport** e `SelectedRaid` é canonicalizado contra a lista de raids antes de criar os controles da tab **Raid**. As flags de toggle `AutoFarmLevel`, `AutoFarmChest`, `StopBySpecialItems`, `ServerHop`, `AutoFarmBoss`, `FarmAllBoss`, `AutoFarmBone`, `AutoSpinBone`, `Teleport`, `AutoSecondSea`, `AutoSaber`, `AutoSaberV2`, `AutoQuestBartilo`, `AutoRaceV2`, `AutoRaceV3`, `AutoRaid`, `AutoBuyChip`, `AutoAwaken`, `AllowFruitTrade`, `LowHealthRetreat`, `AutoSeaEvents`, `AutoSeaBeast`, `AutoTerrorshark`, `AutoShipRaid`, `AutoHauntedShipRaid`, `AutoShark`, `AutoPiranha`, `AutoRumblingWater`, `SkillZ`, `SkillX`, `SkillC`, `SkillV`, `AutoBuyBoat`, `BoatProtection`, `DodgeSeaBeast`, `AutoQuest`, `AutoQuestBoss`, `AutoQuestBone`, `FruitSniper`, `AutoCollectFruits`, `AutoBuyFruits`, `AutoFruitsHop`, `AutoRandomFruit`, `AutoStoreFruit`, `AutoUpgradeBloxFruit`, `AutoUpgradeSword`, `AutoUpgradeDefense` e `AutoUpgradeEnergy` seguem a mesma regra (`0` = ligado, `1` = desligado). Os dropdowns `SelectedFruitSniper`, `SelectedRaid`, `SelectedBoat`, `SelectedSeaZone` e `AttackMode` salvam o nome selecionado; `SelectedWeapons` salva a lista multi-seleção normalizada na ordem canônica; valores inválidos caem na opção padrão válida. As opções da **Sea Config** são pré-carregadas antes de qualquer callback do toggle mestre poder iniciar o módulo salvo. Os sliders salvam valores numéricos dentro dos limites de `Config.Limits`: `ChestsBeforeHop` (1–100), `RetreatHealthPercent` (10–80) e `RetreatHeight` (80–600), entre outros sliders de combate e movimento.
 
 ---
 
@@ -747,7 +784,7 @@ hub.Name            -- "Zayro Hub"
 hub.Game            -- "Blox Fruits"
 hub.Version         -- "1.0.0"
 hub.Settings        -- tabela de configurações em uso
-hub.State           -- { Status = "...", RaidStatus = "..." }
+hub.State           -- { Status = "...", RaidStatus = "...", SeaStatuses = { AutoSeaEvents = "...", ... } }
 hub.Modules         -- módulos de função carregados
 hub.Priority        -- gerenciador central de prioridade (também em hub.Modules.Priority)
 hub.Ctx.Priority    -- mesma instância
@@ -778,6 +815,28 @@ priority:GetBlockReasonFor("AutoFarmLevel") -- "AutoRaid"/"AutoFarmChest"/"AutoQ
 priority:ShouldYield("AutoFarmLevel")       -- true/false, motivo
 priority:NotifyAutomationStarting("AutoFarmBoss")
 priority:Reset()
+
+local sea = hub.Modules.AutoSeaEvents
+sea:Start()
+sea:Stop()
+sea:SetEnabled(true / false)
+sea:Toggle()
+sea:IsRunning()
+sea:IsEnabled()
+sea:GetStatus()
+sea:GetEventStatuses()          -- tabela com o label de cada evento
+sea:GetState()
+sea:Sync()
+sea:SetFeature("AutoSeaBeast", true)
+sea:SetFeature("SelectedBoat", "Guardian")
+sea:SetFeature("SelectedSeaZone", "Zone 5")
+sea:SetFeature("SelectedWeapons", { "Melee", "Sword" })
+sea:SetFeature("AttackMode", "M1 + Skills")
+sea:SetFeature("SkillZ", true)
+sea:GetSelectedBoatKey()        -- chave Pirate/Marine resolvida para BuyBoat
+sea:GetSelectedZone()           -- nome, posição e raio da zona atual
+sea:GetSelectedWeapons()
+sea:Destroy()
 
 local bartilo = hub.Modules.AutoQuestBartilo
 bartilo:Start()
